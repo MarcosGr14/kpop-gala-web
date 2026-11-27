@@ -8,7 +8,7 @@ const KPOP_GALA_SCHEMA_VERSION = 2;
 
 // ── Temporadas · v2.0 ─────────────────────────────────────────
 // Los registros históricos 2026 NO se migran. Si un registro antiguo no tiene
-// seasonId, KPop Gala lo interpreta como perteneciente a 2026.
+// seasonId, BloomRank lo interpreta como perteneciente a 2026.
 const KPOP_GALA_LEGACY_SEASON_ID = "2026";
 const KPOP_GALA_SEASONS_KEY = "kpop_gala_seasons_v2";
 const KPOP_GALA_ACTIVE_SEASON_KEY = "kpop_gala_active_season_v2";
@@ -388,7 +388,7 @@ function leerJSONSeguro(key, fallback = []) {
     const parsed = JSON.parse(raw);
     return parsed ?? fallback;
   } catch (error) {
-    console.warn(`[KPop Gala] No se pudo leer ${key}. El valor original NO fue sobrescrito.`, error);
+    console.warn(`[BloomRank] No se pudo leer ${key}. El valor original NO fue sobrescrito.`, error);
     return fallback;
   }
 }
@@ -398,7 +398,7 @@ function escribirJSONSeguro(key, value) {
     localStorage.setItem(key, JSON.stringify(value));
     return true;
   } catch (error) {
-    console.error(`[KPop Gala] No se pudo guardar ${key}.`, error);
+    console.error(`[BloomRank] No se pudo guardar ${key}.`, error);
     return false;
   }
 }
@@ -408,7 +408,7 @@ function guardarConFeedback(guardar, valor, notificar) {
   try {
     if (guardar(valor) === true) return true;
   } catch (error) {
-    console.error("[KPop Gala] Falló la operación de guardado.", error);
+    console.error("[BloomRank] Falló la operación de guardado.", error);
   }
   notificar("No se pudo guardar. Conservamos el formulario y los datos anteriores; intenta de nuevo.", "error");
   return false;
@@ -444,7 +444,7 @@ function guardarRegistrosBsides(registros) { return escribirJSONSeguro(STORAGE_B
 
 function crearSnapshotDatos(motivo = "exportacion") {
   return {
-    app: "KPop Gala",
+    app: "BloomRank",
     appVersion: KPOP_GALA_APP_VERSION,
     schemaVersion: KPOP_GALA_SCHEMA_VERSION,
     season: KPOP_GALA_TEMPORADA.anio,
@@ -625,7 +625,7 @@ function guardarBackupSeguridad(motivo = "seguridad", snapshot = null) {
     localStorage.setItem(KPOP_GALA_LAST_BACKUP_KEY, JSON.stringify(snapshot || crearSnapshotDatos(motivo)));
     return true;
   } catch (error) {
-    console.warn("[KPop Gala] No se pudo crear el respaldo de seguridad.", error);
+    console.warn("[BloomRank] No se pudo crear el respaldo de seguridad.", error);
     return false;
   }
 }
@@ -649,7 +649,7 @@ function inicializarCapaDatos() {
     localStorage.setItem(KPOP_GALA_APP_VERSION_KEY, KPOP_GALA_APP_VERSION);
   } catch (error) {
     // La app continúa funcionando aunque el navegador no permita crear metadata extra.
-    console.warn("[KPop Gala] No se pudo inicializar metadata de KPop Gala.", error);
+    console.warn("[BloomRank] No se pudo inicializar metadata de BloomRank.", error);
   }
 }
 

@@ -3,7 +3,14 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>📚 KPop Gala · Catálogo</title>
+  <title>BloomRank · Catálogo</title>
+  <meta name="theme-color" content="#0b0b0f">
+  <meta name="application-name" content="BloomRank">
+  <meta name="apple-mobile-web-app-title" content="BloomRank">
+  <link rel="icon" type="image/png" sizes="64x64" href="assets/favicon.png">
+  <link rel="apple-touch-icon" href="assets/bloomrank/apple-touch-icon.png">
+  <link rel="manifest" href="manifest.webmanifest">
+  <script src="js/pwa.js" defer></script>
   <link rel="stylesheet" href="css/global.css">
   <link rel="stylesheet" href="css/registro.css">
   <link rel="stylesheet" href="css/catalogo.css">
@@ -12,7 +19,7 @@
 <body>
 <nav class="navbar" aria-label="Navegación principal">
   <div class="nav-shell">
-    <a href="index.html" class="nav-logo" aria-label="KPop Gala · Inicio"><span aria-hidden="true">🌸</span><strong>KPop Gala</strong></a>
+    <a href="index.html" class="nav-logo" aria-label="BloomRank · Inicio"><img src="assets/bloomrank/logo.png" alt="" width="30" height="30"><strong>BloomRank</strong></a>
     <button class="nav-menu-toggle" type="button" aria-expanded="false" aria-controls="primary-navigation">
       <span class="sr-only">Abrir menú</span><span class="nav-menu-icon" aria-hidden="true"></span>
     </button>
@@ -39,7 +46,7 @@
 <main class="page-wrapper catalog-page">
   <div class="page-header fade-up">
     <div class="emoji-badge">📚 GESTOR DE CATÁLOGO</div>
-    <h1>Tu biblioteca de KPop Gala</h1>
+    <h1>Tu biblioteca de BloomRank</h1>
     <p>Añade, edita y archiva contenido sin volver a tocar <code>data.js</code>.</p>
   </div>
 
@@ -136,5 +143,7 @@
 <script src="js/data.js"></script>
 <script src="js/navigation.js"></script>
 <script src="js/catalogo.js"></script>
+<script src="js/sync-merge.js"></script>
+<script src="js/sync.js"></script>
 </body>
 </html>

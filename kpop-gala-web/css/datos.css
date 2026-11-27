@@ -164,3 +164,25 @@
   .profile-settings-head { align-items: stretch; flex-direction: column; }
   .profile-grid { grid-template-columns: 1fr; }
 }
+
+#sync-form {
+  display: grid;
+  gap: .65rem;
+  margin-top: .85rem;
+}
+
+#sync-key {
+  width: min(100%, 32rem);
+  padding: .65rem .85rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+}
+
+.sync-actions:not([hidden]) {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .5rem;
+}

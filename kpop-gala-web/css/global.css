@@ -168,7 +168,12 @@ body::before {
   white-space: nowrap;
 }
 .nav-logo strong { font: inherit; }
-.nav-logo > span { font-size: 1.15rem; }
+.nav-logo img {
+  flex: none;
+  width: 30px;
+  height: 30px;
+  border-radius: 7px;
+}
 .nav-logo:hover strong { color: var(--accent-song); }
 
 .nav-panel { margin-left: auto; }
@@ -617,4 +622,17 @@ input, select, textarea { accent-color: var(--control-accent); }
     scroll-behavior: auto !important;
   }
   .fade-up { opacity: 1; transform: none; }
+}
+
+.sync-notice {
+  position: fixed;
+  inset: auto 1rem 1rem auto;
+  z-index: 100;
+  max-width: calc(100% - 2rem);
+  padding: .75rem 1rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  color: var(--text);
+  font-weight: 700;
 }

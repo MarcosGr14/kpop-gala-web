@@ -95,7 +95,7 @@ async function exportarDatos() {
     const stamp = `${ahora.getFullYear()}-${String(ahora.getMonth() + 1).padStart(2, "0")}-${String(ahora.getDate()).padStart(2, "0")}_${String(ahora.getHours()).padStart(2, "0")}${String(ahora.getMinutes()).padStart(2, "0")}`;
     const a = document.createElement("a");
     a.href = url;
-    a.download = `kpop-gala-backup-${stamp}.json`;
+    a.download = `bloomrank-backup-${stamp}.json`;
     document.body.appendChild(a);
     a.click();
     a.remove();

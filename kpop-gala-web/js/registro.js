@@ -157,6 +157,10 @@ function actualizarPreviewBside(pid) {
   );
 }
 
+function generarIdRegistro() {
+  return globalThis.crypto?.randomUUID?.() ?? `${Date.now()}_${Math.random().toString(36).slice(2)}`;
+}
+
 function guardarEntrada(pid) {
   const semanaId = document.getElementById("semana-global").value;
   const cancionId = parseInt(document.getElementById(`cancion-${pid}`).value, 10);
@@ -185,7 +189,7 @@ function guardarEntrada(pid) {
     document.querySelector(`#form-${pid} button[type="submit"]`).innerHTML = "✨ Guardar entrada";
   } else {
     const error = chequearDups(null); if (error) return mostrarToast(error, "error");
-    registros.push({ id: `c_${Date.now()}`, seasonId: temporadaId, semanaId, personaId: pid, cancionId, posSpotify: pS, posInstafest: pI, reproducciones: rep, puntaje: calcularPuntajeEntrada(pS, pI, rep), timestamp: Date.now() });
+    registros.push({ id: `c_${generarIdRegistro()}`, seasonId: temporadaId, semanaId, personaId: pid, cancionId, posSpotify: pS, posInstafest: pI, reproducciones: rep, puntaje: calcularPuntajeEntrada(pS, pI, rep), timestamp: Date.now() });
     if (!guardarConFeedback(guardarRegistros, registros, mostrarToast)) return;
     mostrarToast("✨ Canción guardada", "success");
   }
@@ -223,7 +227,7 @@ function guardarEntradaAlbum(pid) {
     document.querySelector(`#form-album-${pid} button[type="submit"]`).innerHTML = "💿 Guardar Álbum";
   } else {
     const error = chequearDups(null); if (error) return mostrarToast(error, "error");
-    registros.push({ id: `a_${Date.now()}`, seasonId: temporadaId, semanaId, personaId: pid, albumId, posSpotify: pS, posInstafest: pI, reproducciones: rep, puntaje: calcularPuntajeEntrada(pS, pI, rep), timestamp: Date.now() });
+    registros.push({ id: `a_${generarIdRegistro()}`, seasonId: temporadaId, semanaId, personaId: pid, albumId, posSpotify: pS, posInstafest: pI, reproducciones: rep, puntaje: calcularPuntajeEntrada(pS, pI, rep), timestamp: Date.now() });
     if (!guardarConFeedback(guardarRegistrosAlbumes, registros, mostrarToast)) return;
     mostrarToast("💿 Álbum guardado", "success");
   }
@@ -257,7 +261,7 @@ function guardarEntradaArtista(pid) {
     document.querySelector(`#form-artista-${pid} button[type="submit"]`).innerHTML = "⭐ Guardar Artista";
   } else {
     const error = chequearDups(null); if (error) return mostrarToast(error, "error");
-    registros.push({ id: `art_${Date.now()}`, seasonId: temporadaId, semanaId, personaId: pid, artistaId, posSpotify: pS, posInstafest: pI, reproducciones: rep, puntaje: calcularPuntajeEntrada(pS, pI, rep), timestamp: Date.now() });
+    registros.push({ id: `art_${generarIdRegistro()}`, seasonId: temporadaId, semanaId, personaId: pid, artistaId, posSpotify: pS, posInstafest: pI, reproducciones: rep, puntaje: calcularPuntajeEntrada(pS, pI, rep), timestamp: Date.now() });
     if (!guardarConFeedback(guardarRegistrosArtistas, registros, mostrarToast)) return;
     mostrarToast("⭐ Artista guardado", "success");
   }
@@ -291,7 +295,7 @@ function guardarEntradaBside(pid) {
     document.querySelector(`#form-bside-${pid} button[type="submit"]`).innerHTML = "🎧 Guardar B-Side";
   } else {
     const error = chequearDups(null); if (error) return mostrarToast(error, "error");
-    registros.push({ id: `bs_${Date.now()}`, seasonId: temporadaId, semanaId, personaId: pid, bsideId, posSpotify: pS, posInstafest: pI, reproducciones: rep, puntaje: calcularPuntajeEntrada(pS, pI, rep), timestamp: Date.now() });
+    registros.push({ id: `bs_${generarIdRegistro()}`, seasonId: temporadaId, semanaId, personaId: pid, bsideId, posSpotify: pS, posInstafest: pI, reproducciones: rep, puntaje: calcularPuntajeEntrada(pS, pI, rep), timestamp: Date.now() });
     if (!guardarConFeedback(guardarRegistrosBsides, registros, mostrarToast)) return;
     mostrarToast("🎧 B-Side guardado", "success");
   }
