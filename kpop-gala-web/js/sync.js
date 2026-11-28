@@ -37,6 +37,7 @@
       method: body ? "PUT" : "GET",
       headers: {
         Authorization: `Bearer ${key}`,
+        "X-BloomRank-Sync-Version": "2",
         ...(body && { "Content-Type": "application/json" }),
       },
       body: body && JSON.stringify(body),
@@ -45,6 +46,7 @@
       signal: AbortSignal.timeout(12_000),
     });
     if (response.status === 409) return null;
+    if (response.status === 426) throw new Error("Cierra todas las ventanas de BloomRank y vuelve a abrir la app con conexión para actualizarla.");
     if (response.status === 401) throw new Error("La clave de sincronización es incorrecta.");
     if (response.status === 400) throw new Error("Los datos no tienen un formato compatible o superan el límite de sincronización.");
     if (!response.ok || !response.headers.get("Content-Type")?.includes("application/json")) {

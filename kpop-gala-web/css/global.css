@@ -755,3 +755,17 @@ input, select, textarea { accent-color: var(--control-accent); }
   color: var(--text);
   font-weight: 700;
 }
+
+.profile-avatar {
+  display: inline-block;
+  width: 1.5em;
+  height: 1.5em;
+  object-fit: cover;
+  border-radius: var(--r-squircle);
+  vertical-align: middle;
+}
+.person-icon .profile-avatar,
+.profile-photo-preview .profile-avatar {
+  width: 100%;
+  height: 100%;
+}

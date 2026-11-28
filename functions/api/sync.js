@@ -71,6 +71,11 @@ export async function onRequest({ request, env }) {
   }
   if (!await authorized(request, env.BLOOMRANK_SYNC_KEY)) return json({ error: "unauthorized" }, 401);
 
+  // Older clients silently drop profile photos and competition state when applying a snapshot.
+  if (request.headers.get("X-BloomRank-Sync-Version") !== "2") {
+    return json({ error: "update_required" }, 426);
+  }
+
   if (request.method === "GET") {
     const state = await env.BLOOMRANK_DB.prepare(
       "SELECT revision, snapshot FROM bloomrank_sync WHERE id = 1"

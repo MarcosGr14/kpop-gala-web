@@ -612,7 +612,7 @@ body .file-picker:focus-within span {
   body .semana-tabla-header { display: none; }
   body .semana-tabla-row {
     grid-template-columns: 2.5rem minmax(0, 1fr) auto;
-    grid-template-areas: "cover title points" "position participant plays";
+    grid-template-areas: "cover title points" "position position position" "participant participant plays";
     gap: var(--space-2);
     padding: var(--space-3);
   }
@@ -631,8 +631,8 @@ body .file-picker:focus-within span {
 @media (max-width: 359px) {
   .nav-logo { gap: var(--space-1); font-size: var(--text-base); }
   .nav-logo img { width: 1.5rem; height: 1.5rem; }
-  .nav-shell { gap: var(--space-1); }
-  .appearance-control select { font-size: var(--text-xs); padding-inline: var(--space-1); }
+  .nav-shell { gap: var(--space-1); padding-inline: var(--space-2); }
+  .appearance-control select { width: 5.5rem; font-size: var(--text-xs); padding-inline: var(--space-1); }
   body .ranking-intro h1 { font-size: 1.85rem; }
   body .form-card { padding: var(--space-4); }
 }

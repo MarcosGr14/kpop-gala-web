@@ -85,11 +85,17 @@
         <option value="activos">Activos</option>
         <option value="todos">Todos</option>
         <option value="archivados">Archivados</option>
+        <option value="eliminados" id="catalog-eliminados" hidden>Eliminados de esta temporada</option>
       </select>
       <button id="btn-add-catalog" class="btn btn-primary">＋ Añadir</button>
     </div>
 
     <div class="catalog-list" id="catalog-list"></div>
+    <section id="catalog-candidates" hidden aria-labelledby="catalog-candidates-title">
+      <h2 id="catalog-candidates-title">Artistas pendientes de nominar</h2>
+      <p>Elige la categoría y nomina al artista para que pueda participar.</p>
+      <div class="catalog-list" id="catalog-candidate-list"></div>
+    </section>
   </section>
 </main>
 
@@ -158,6 +164,7 @@
 
 <script src="js/data.js"></script>
 <script src="js/navigation.js"></script>
+<script src="js/artistas-candidatos.js"></script>
 <script src="js/catalogo.js"></script>
 <script src="js/sync-merge.js"></script>
 <script src="js/sync.js"></script>

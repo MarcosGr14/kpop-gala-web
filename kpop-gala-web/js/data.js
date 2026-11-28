@@ -69,6 +69,9 @@ function normalizarTemporada(raw, fallback = KPOP_GALA_DEFAULT_SEASON) {
     estado: t.estado === "cerrada" ? "cerrada" : "activa",
     createdAt: t.createdAt || new Date().toISOString(),
     closedAt: t.closedAt || null,
+    ...(id !== KPOP_GALA_LEGACY_SEASON_ID && t.competencia ? {
+      competencia: normalizarCompetencia(t.competencia),
+    } : {}),
   };
 }
 
@@ -149,6 +152,7 @@ function crearTemporada({ anio, nombre, inicio, fin }) {
     inicio: ini,
     fin: end,
     estado: "activa",
+    ...(year > Number(KPOP_GALA_LEGACY_SEASON_ID) && { competencia: {} }),
     createdAt: new Date().toISOString(),
   }, { ...KPOP_GALA_DEFAULT_SEASON, id, anio: year, inicio: ini, fin: end });
   const semanas = generarSemanas(temp);
@@ -195,7 +199,8 @@ function cerrarTemporada(id) {
   const temp = obtenerTemporadaPorId(id);
   if (!temp) throw new Error("Temporada no encontrada.");
   return ejecutarCambioLocalSeguro("antes_de_cerrar_temporada", () => {
-    guardarHallOfFameAutomatico(id);
+    const finalistas = temp.competencia ? calcularFinalistasTemporada(temp.id) : null;
+    guardarHallOfFameAutomatico(id, false, finalistas);
     const temporadas = cargarTemporadas();
     const cerrada = { ...temp, estado: "cerrada", closedAt: new Date().toISOString() };
     if (!guardarTemporadas(temporadas.map(t => t.id === temp.id ? cerrada : t))) throw new Error("No se pudo cerrar la temporada.");
@@ -207,11 +212,29 @@ function reabrirTemporada(id) {
   return actualizarTemporada(id, { estado: "activa", closedAt: null });
 }
 
+function temporadaTieneParticipantes(id) {
+  const temporada = obtenerTemporadaPorId(id);
+  return !!temporada?.competencia && (
+    temporada.competencia.nominados.length > 0
+    || ["canciones", "albumes", "bsides"].some(tipo => coleccionCatalogoTemporada(tipo, id).length > 0)
+  );
+}
+
+function habilitarCompetenciaTemporada(id) {
+  const temporada = obtenerTemporadaPorId(id);
+  if (!temporada || temporada.anio <= Number(KPOP_GALA_LEGACY_SEASON_ID) || temporada.estado === "cerrada"
+      || temporada.competencia || temporadaTieneRegistros(id)) {
+    throw new Error("Solo se puede habilitar la competencia en una edición posterior, abierta y sin registros.");
+  }
+  return actualizarTemporada(id, { competencia: {} });
+}
+
 function eliminarTemporada(id) {
   const sid = String(id);
   const eraActiva = obtenerTemporadaActivaId() === sid;
   if (sid === KPOP_GALA_LEGACY_SEASON_ID) throw new Error("La temporada 2026 es la base histórica y no se elimina.");
   if (temporadaTieneRegistros(sid)) throw new Error("Esta temporada tiene registros. Ciérrala para conservar su historial.");
+  if (temporadaTieneParticipantes(sid)) throw new Error("Esta temporada tiene participantes. Ciérrala para conservar su historial.");
   return ejecutarCambioLocalSeguro("antes_de_eliminar_temporada", () => {
     const temporadas = cargarTemporadas().filter(t => t.id !== sid);
     if (!guardarTemporadas(temporadas)) throw new Error("No se pudo eliminar la temporada.");
@@ -557,7 +580,13 @@ function aplicarSnapshotDatos(snapshot, data) {
   exigir(guardarRegistrosArtistas(data.artistas));
   exigir(guardarRegistrosAlbumes(data.albumes));
   exigir(guardarRegistrosBsides(data.bsides));
-  if (snapshot.settings && typeof snapshot.settings === "object") exigir(guardarConfiguracion(snapshot.settings));
+  if (snapshot.settings && typeof snapshot.settings === "object") {
+    const perfiles = { ...snapshot.settings };
+    for (const pid of ["p1", "p2"]) {
+      if (perfiles[pid]) perfiles[pid] = { foto: null, ...perfiles[pid] };
+    }
+    exigir(guardarConfiguracion(perfiles));
+  }
   if (snapshot.catalog && typeof snapshot.catalog === "object") exigir(guardarCatalogoPersonalizado(snapshot.catalog));
   if (Array.isArray(snapshot.seasons)) exigir(guardarTemporadas(snapshot.seasons));
   if (snapshot.hallOfFame && typeof snapshot.hallOfFame === "object") exigir(guardarHallOfFame(snapshot.hallOfFame));
@@ -745,6 +774,22 @@ function limpiarTextoCorto(valor, fallback, max = 28) {
   return (texto || fallback).slice(0, max);
 }
 
+const MAX_FOTO_PERFIL = 24_000;
+
+function fotoPerfilValida(valor) {
+  return typeof valor === "string" && valor.length <= MAX_FOTO_PERFIL
+    && /^data:image\/(?:webp|jpeg);base64,[a-z0-9+/]+={0,2}$/i.test(valor);
+}
+
+function datosFotoPerfil(valor) {
+  return fotoPerfilValida(valor) ? { foto: valor } : {};
+}
+
+function htmlAvatarPerfil(persona) {
+  if (!fotoPerfilValida(persona.foto)) return escaparHTML(persona.emoji);
+  return `<img class="profile-avatar" src="${escaparHTML(persona.foto)}" width="32" height="32" alt="">`;
+}
+
 function cargarConfiguracion() {
   const raw = leerJSONSeguro(KPOP_GALA_SETTINGS_KEY, {});
   const cfg = raw && typeof raw === "object" && !Array.isArray(raw) ? raw : {};
@@ -752,10 +797,12 @@ function cargarConfiguracion() {
     p1: {
       nombre: limpiarTextoCorto(cfg.p1?.nombre, KPOP_GALA_DEFAULT_SETTINGS.p1.nombre),
       emoji: limpiarTextoCorto(cfg.p1?.emoji, KPOP_GALA_DEFAULT_SETTINGS.p1.emoji, 4),
+      ...datosFotoPerfil(cfg.p1?.foto),
     },
     p2: {
       nombre: limpiarTextoCorto(cfg.p2?.nombre, KPOP_GALA_DEFAULT_SETTINGS.p2.nombre),
       emoji: limpiarTextoCorto(cfg.p2?.emoji, KPOP_GALA_DEFAULT_SETTINGS.p2.emoji, 4),
+      ...datosFotoPerfil(cfg.p2?.foto),
     },
   };
 }
@@ -767,10 +814,12 @@ function guardarConfiguracion(configuracion) {
     p1: {
       nombre: limpiarTextoCorto(cfg.p1?.nombre, anterior.p1.nombre),
       emoji: limpiarTextoCorto(cfg.p1?.emoji, anterior.p1.emoji, 4),
+      ...datosFotoPerfil(cfg.p1 && Object.hasOwn(cfg.p1, "foto") ? cfg.p1.foto : anterior.p1.foto),
     },
     p2: {
       nombre: limpiarTextoCorto(cfg.p2?.nombre, anterior.p2.nombre),
       emoji: limpiarTextoCorto(cfg.p2?.emoji, anterior.p2.emoji, 4),
+      ...datosFotoPerfil(cfg.p2 && Object.hasOwn(cfg.p2, "foto") ? cfg.p2.foto : anterior.p2.foto),
     },
   };
   return escribirJSONSeguro(KPOP_GALA_SETTINGS_KEY, normalizada);
@@ -859,13 +908,13 @@ function aplicarConfiguracionUI() {
 
   const rp1 = document.querySelector(".rp1 .rp-name");
   const rp2 = document.querySelector(".rp2 .rp-name");
-  if (rp1) rp1.textContent = `${cfg.p1.emoji} ${cfg.p1.nombre}`;
-  if (rp2) rp2.textContent = `${cfg.p2.emoji} ${cfg.p2.nombre}`;
+  if (rp1) rp1.innerHTML = `${htmlAvatarPerfil(cfg.p1)} ${escaparHTML(cfg.p1.nombre)}`;
+  if (rp2) rp2.innerHTML = `${htmlAvatarPerfil(cfg.p2)} ${escaparHTML(cfg.p2.nombre)}`;
 
   const statP1 = document.getElementById("stat-p1")?.closest(".stat-chip")?.querySelector(".stat-label");
   const statP2 = document.getElementById("stat-p2")?.closest(".stat-chip")?.querySelector(".stat-label");
-  if (statP1) statP1.textContent = `${cfg.p1.emoji} ${cfg.p1.nombre}`;
-  if (statP2) statP2.textContent = `${cfg.p2.emoji} ${cfg.p2.nombre}`;
+  if (statP1) statP1.innerHTML = `${htmlAvatarPerfil(cfg.p1)} ${escaparHTML(cfg.p1.nombre)}`;
+  if (statP2) statP2.innerHTML = `${htmlAvatarPerfil(cfg.p2)} ${escaparHTML(cfg.p2.nombre)}`;
 
   const filtro = document.getElementById("filtro-persona");
   if (filtro) {
@@ -880,6 +929,9 @@ function aplicarConfiguracionUI() {
 
   // Mantiene P1/P2 como etiqueta compacta, pero añade el nombre al tooltip.
   reemplazos.forEach(([id, persona]) => {
+    document.querySelectorAll(`.${id}-card .person-icon`).forEach(el => {
+      el.innerHTML = persona.foto ? htmlAvatarPerfil(persona) : String(id).toUpperCase();
+    });
     document.querySelectorAll(id === "p1" ? ".badge-p1,.ps.p1" : ".badge-p2,.ps.p2").forEach(el => {
       el.title = `${persona.emoji} ${persona.nombre}`;
     });
@@ -919,7 +971,7 @@ function calcularRanking(temporadaId = obtenerTemporadaActivaId()) {
   const registros = filtrarRegistrosTemporada(cargarRegistros(), temporadaId);
   const mapa = {};
 
-  CANCIONES.forEach(c => {
+  coleccionCatalogoTemporada("canciones", temporadaId).forEach(c => {
     mapa[c.id] = { cancion: c, puntajeTotal: 0, p1: 0, p2: 0, entradasP1: 0, entradasP2: 0 };
   });
 
@@ -976,7 +1028,7 @@ const ARTISTAS_BASE = [
 function calcularRankingArtistas(categoria, temporadaId = obtenerTemporadaActivaId()) {
   const registros = filtrarRegistrosTemporada(cargarRegistrosArtistas(), temporadaId);
   const mapa = {};
-  ARTISTAS.filter(a => a.categoria === categoria).forEach(a => {
+  coleccionCatalogoTemporada("artistas", temporadaId).filter(a => a.categoria === categoria).forEach(a => {
     mapa[a.id] = { artista: a, puntajeTotal: 0, p1: 0, p2: 0, entradasP1: 0, entradasP2: 0 };
   });
   registros.forEach(r => {
@@ -1006,7 +1058,7 @@ function albumPorId(id) { return ALBUMES.find(a => a.id === Number(id)); }
 function calcularRankingAlbumes(temporadaId = obtenerTemporadaActivaId()) {
   const registros = filtrarRegistrosTemporada(cargarRegistrosAlbumes(), temporadaId);
   const mapa = {};
-  ALBUMES.forEach(a => {
+  coleccionCatalogoTemporada("albumes", temporadaId).forEach(a => {
     mapa[a.id] = { album: a, puntajeTotal: 0, p1: 0, p2: 0, entradasP1: 0, entradasP2: 0 };
   });
   registros.forEach(r => {
@@ -1082,23 +1134,89 @@ function coleccionCatalogo(tipo) {
   return [];
 }
 
-function coleccionCatalogoActiva(tipo) {
-  return coleccionCatalogo(tipo).filter(item => !item.archivado);
+function normalizarCompetencia(raw) {
+  const categorias = ["boy_group", "girl_group", "solista_m", "solista_f"];
+  return {
+    nominados: Array.isArray(raw.nominados)
+      ? raw.nominados.filter(fila => fila && typeof fila.id === "string" && categorias.includes(fila.categoria))
+        .map(({ id, categoria }) => ({ id, categoria }))
+      : [],
+    bajas: Object.fromEntries(["canciones", "artistas", "albumes", "bsides"].map(tipo => [
+      tipo, Array.isArray(raw.bajas?.[tipo]) ? [...new Set(raw.bajas[tipo].filter(id => typeof id === "string"))] : [],
+    ])),
+  };
 }
 
-function filtrarRegistrosCatalogoActivos(tipo, registros = []) {
+function coleccionCatalogoTemporada(tipo, temporadaId = obtenerTemporadaActivaId()) {
+  const items = coleccionCatalogo(tipo);
+  const competencia = obtenerTemporadaPorId(temporadaId)?.competencia;
+  if (!competencia) return items.filter(item => !item.temporadaOrigen);
+  if (tipo !== "artistas") return items.filter(item => item.temporadaOrigen === String(temporadaId));
+  const categorias = new Map(competencia.nominados.map(({ id, categoria }) => [id, categoria]));
+  return items.filter(item => categorias.has(String(item.id)))
+    .map(item => ({ ...item, categoria: categorias.get(String(item.id)) }));
+}
+
+function coleccionCatalogoActiva(tipo, temporadaId = obtenerTemporadaActivaId()) {
+  const bajas = new Set(obtenerTemporadaPorId(temporadaId)?.competencia?.bajas[tipo]);
+  return coleccionCatalogoTemporada(tipo, temporadaId).filter(item => !item.archivado && !bajas.has(String(item.id)));
+}
+
+function cambiarBajaTemporada(tipo, id, baja, temporadaId = obtenerTemporadaActivaId()) {
+  const temporada = obtenerTemporadaPorId(temporadaId);
+  if (!temporada?.competencia || temporada.estado === "cerrada") throw new Error("La temporada no admite cambios de participación.");
+  if (!coleccionCatalogoTemporada(tipo, temporadaId).some(item => String(item.id) === String(id))) {
+    throw new Error("Este elemento no participa en la temporada.");
+  }
+  const bajas = new Set(temporada.competencia.bajas[tipo]);
+  if (baja) bajas.add(String(id));
+  else bajas.delete(String(id));
+  actualizarTemporada(temporada.id, {
+    competencia: { ...temporada.competencia, bajas: { ...temporada.competencia.bajas, [tipo]: [...bajas] } },
+  });
+}
+
+function nominarArtista(datos, temporadaId = obtenerTemporadaActivaId()) {
+  const temporada = obtenerTemporadaPorId(temporadaId);
+  if (!temporada?.competencia || temporada.estado === "cerrada") throw new Error("La temporada no admite nominaciones.");
+  if (!["boy_group", "girl_group", "solista_m", "solista_f"].includes(datos.categoria)) {
+    throw new Error("Elige una categoría de artista.");
+  }
+  const previo = ARTISTAS.find(item => normalizarClaveTexto(item.nombre) === normalizarClaveTexto(datos.nombre));
+  if (previo?.archivado) throw new Error("Primero reactiva este artista en el catálogo.");
+  if (temporada.competencia.nominados.some(item => item.id === String(previo?.id))) {
+    throw new Error("Este artista ya fue nominado en esta temporada.");
+  }
+  return ejecutarCambioLocalSeguro("antes_de_nominar_artista", () => {
+    const artista = previo || guardarItemCatalogo("artistas", datos, null, temporada.id);
+    const competencia = {
+      ...temporada.competencia,
+      nominados: [...temporada.competencia.nominados, { id: String(artista.id), categoria: datos.categoria }],
+    };
+    const temporadas = cargarTemporadas().map(t => t.id === temporada.id ? { ...t, competencia } : t);
+    if (!guardarTemporadas(temporadas)) throw new Error("No se pudo guardar la nominación.");
+    return artista;
+  });
+}
+
+function filtrarRegistrosCatalogoActivos(tipo, registros = [], temporadaId = obtenerTemporadaActivaId()) {
   const campos = { canciones: "cancionId", artistas: "artistaId", albumes: "albumId", bsides: "bsideId" };
   const campo = campos[tipo];
   if (!campo) return [];
-  const idsActivos = new Set(coleccionCatalogoActiva(tipo).map(item => String(item.id)));
+  const idsActivos = new Set(coleccionCatalogoActiva(tipo, temporadaId).map(item => String(item.id)));
   return registros.filter(registro => idsActivos.has(String(registro?.[campo])));
 }
 
-function filtrarRankingCatalogoActivo(tipo, ranking = []) {
+function filtrarHistorialCatalogo(tipo, registros, temporadaId = obtenerTemporadaActivaId()) {
+  return obtenerTemporadaPorId(temporadaId)?.competencia
+    ? registros
+    : filtrarRegistrosCatalogoActivos(tipo, registros, temporadaId);
+}
+
+function filtrarRankingCatalogoActivo(tipo, ranking = [], temporadaId = obtenerTemporadaActivaId()) {
   const campos = { canciones: "cancion", artistas: "artista", albumes: "album", bsides: "bside" };
-  const campo = campos[tipo];
-  if (!campo) return [];
-  return ranking.filter(fila => fila?.[campo] && !fila[campo].archivado);
+  const ids = new Set(coleccionCatalogoActiva(tipo, temporadaId).map(item => String(item.id)));
+  return ranking.filter(fila => ids.has(String(fila?.[campos[tipo]]?.id)));
 }
 
 function baseCatalogo(tipo) {
@@ -1170,7 +1288,7 @@ function sanitizarItemCatalogo(tipo, datos, anterior = {}) {
   return base;
 }
 
-function guardarItemCatalogo(tipo, datos, id = null) {
+function guardarItemCatalogo(tipo, datos, id = null, temporadaId = obtenerTemporadaActivaId()) {
   if (!["canciones","artistas","albumes","bsides"].includes(tipo)) throw new Error("Tipo de catálogo inválido.");
   const existente = id !== null ? obtenerItemCatalogo(tipo, id) : null;
   const limpio = sanitizarItemCatalogo(tipo, datos, existente || {});
@@ -1182,6 +1300,7 @@ function guardarItemCatalogo(tipo, datos, id = null) {
     limpio.id = generarIdCatalogo(tipo);
     limpio.createdAt = new Date().toISOString();
     limpio.origen = "custom";
+    if (obtenerTemporadaPorId(temporadaId)?.competencia) limpio.temporadaOrigen = String(temporadaId);
     c[tipo].push(limpio);
   } else if (existente.origen === "custom") {
     const idx = c[tipo].findIndex(x => String(x.id) === String(id));
@@ -1205,6 +1324,10 @@ function cambiarArchivoItemCatalogo(tipo, id, archivado = true) {
 
 function itemEstaReferenciadoCatalogo(tipo, id) {
   const sid = String(id);
+  if (cargarTemporadas().some(t => t.competencia && (
+    (tipo === "artistas" && t.competencia.nominados.some(item => item.id === sid)) ||
+    t.competencia.bajas[tipo]?.includes(sid)
+  ))) return true;
   if (tipo === "artistas") {
     return [...CANCIONES, ...ALBUMES, ...BSIDES].some(x => String(x.artistaId || "") === sid);
   }
@@ -1316,6 +1439,9 @@ async function exportarImagenesCatalogo() {
   });
   Object.values(cargarHallOfFame()).forEach(hall => {
     Object.values(hall.ganadores || {}).forEach(x => x?.imagenId && ids.add(x.imagenId));
+    for (const lista of Object.values(hall.finalistas || {})) {
+      if (Array.isArray(lista)) lista.forEach(x => x?.imagenId && ids.add(x.imagenId));
+    }
   });
   const out = [];
   for (const id of ids) {
@@ -1386,7 +1512,7 @@ async function importarImagenesCatalogo(imagenes = []) {
 function calcularRankingBsides(temporadaId = obtenerTemporadaActivaId()) {
   const registros = filtrarRegistrosTemporada(cargarRegistrosBsides(), temporadaId);
   const mapa = {};
-  BSIDES.forEach(b => {
+  coleccionCatalogoTemporada("bsides", temporadaId).forEach(b => {
     mapa[b.id] = { bside: b, puntajeTotal: 0, p1: 0, p2: 0, entradasP1: 0, entradasP2: 0 };
   });
   registros.forEach(r => {
@@ -1413,7 +1539,7 @@ function guardarHallOfFame(hall) {
 function calcularRankingArtistasGeneral(temporadaId = obtenerTemporadaActivaId()) {
   const registros = filtrarRegistrosTemporada(cargarRegistrosArtistas(), temporadaId);
   const mapa = {};
-  ARTISTAS.forEach(a => {
+  coleccionCatalogoTemporada("artistas", temporadaId).forEach(a => {
     mapa[a.id] = { artista: a, puntajeTotal: 0, p1: 0, p2: 0 };
   });
   registros.forEach(r => {
@@ -1455,25 +1581,60 @@ function snapshotGanador(tipo, item, puntos = 0) {
   };
 }
 
+const CATEGORIAS_FINALISTAS = [
+  ["canciones", "Canciones"], ["albumes", "Álbumes"], ["bsides", "B-Sides"],
+  ["boy_group", "Boy groups"], ["girl_group", "Girl groups"],
+  ["solista_m", "Solistas masculinos"], ["solista_f", "Solistas femeninas"],
+];
+
+function calcularFinalistasTemporada(temporadaId) {
+  return Object.fromEntries(CATEGORIAS_FINALISTAS.map(([categoria]) => {
+    const tipo = ["canciones", "albumes", "bsides"].includes(categoria) ? categoria : "artistas";
+    const activos = new Set(coleccionCatalogoActiva(tipo, temporadaId)
+      .filter(item => tipo !== "artistas" || item.categoria === categoria).map(item => String(item.id)));
+    const finalistas = rankingTipoTemporada(tipo, temporadaId)
+      .filter(({ item }) => activos.has(String(item.id)))
+      .sort((a, b) => b.puntos - a.puntos || xNombre(a.item).localeCompare(xNombre(b.item), "es"))
+      .map(({ item, puntos }) => snapshotGanador(tipo, item, puntos));
+    return [categoria, finalistas];
+  }));
+}
+
 function calcularGanadoresTemporada(temporadaId) {
   const out = {};
   ["canciones","artistas","albumes","bsides"].forEach(tipo => {
-    const top = rankingTipoTemporada(tipo, temporadaId)[0] || null;
+    let ranking = rankingTipoTemporada(tipo, temporadaId);
+    if (obtenerTemporadaPorId(temporadaId)?.competencia) {
+      const activos = new Set(coleccionCatalogoActiva(tipo, temporadaId).map(item => String(item.id)));
+      ranking = ranking.filter(({ item }) => activos.has(String(item.id)));
+    }
+    const top = ranking[0] || null;
     out[tipo] = top ? snapshotGanador(tipo, top.item, top.puntos) : null;
   });
   return out;
 }
 
-function guardarHallOfFameAutomatico(temporadaId, reemplazarManual = false) {
+function guardarHallOfFameAutomatico(temporadaId, reemplazarManual = false, finalistas = null) {
   const sid = String(temporadaId);
   const hall = cargarHallOfFame();
-  // Si el usuario ya personalizó los ganadores, cerrar/reabrir no los pisa.
-  if (hall[sid]?.modo === "manual" && !reemplazarManual) return hall[sid];
+  const previo = hall[sid];
+  const manual = previo?.modo === "manual" && !reemplazarManual;
+  // A closing competition always stores its finalists, including when the awards were edited manually.
+  if (manual && !finalistas) return previo;
+  const sugeridos = calcularGanadoresTemporada(sid);
+  const ganadores = manual ? { ...previo.ganadores } : sugeridos;
+  if (manual && finalistas) {
+    for (const [tipo, ganador] of Object.entries(ganadores)) {
+      const activos = coleccionCatalogoActiva(tipo, sid);
+      if (ganador && !activos.some(item => String(item.id) === String(ganador.id))) ganadores[tipo] = sugeridos[tipo];
+    }
+  }
   hall[sid] = {
     temporadaId: sid,
-    modo: "automatico",
-    savedAt: new Date().toISOString(),
-    ganadores: calcularGanadoresTemporada(sid),
+    modo: manual ? "manual" : "automatico",
+    savedAt: manual ? previo.savedAt : new Date().toISOString(),
+    ganadores,
+    ...((finalistas || previo?.finalistas) && { finalistas: finalistas || previo.finalistas }),
   };
   if (!guardarHallOfFame(hall)) throw new Error("No se pudo guardar el Hall of Fame.");
   return hall[sid];
@@ -1501,6 +1662,7 @@ function guardarHallOfFameManual(temporadaId, selecciones = {}) {
     modo: "manual",
     savedAt: new Date().toISOString(),
     ganadores,
+    ...(hall[sid]?.finalistas && { finalistas: hall[sid].finalistas }),
   };
   if (!guardarHallOfFame(hall)) throw new Error("No se pudo guardar el Hall of Fame.");
   return hall[sid];
@@ -1618,7 +1780,7 @@ function calcularMetricasHistoricas(items, registros, obtenerIdItem, obtenerIdRe
 
 function calcularMetricasCanciones(temporadaId = obtenerTemporadaActivaId()) {
   return calcularMetricasHistoricas(
-    CANCIONES,
+    coleccionCatalogoTemporada("canciones", temporadaId),
     filtrarRegistrosTemporada(cargarRegistros(), temporadaId),
     item => item.id,
     registro => registro.cancionId,
@@ -1628,7 +1790,7 @@ function calcularMetricasCanciones(temporadaId = obtenerTemporadaActivaId()) {
 
 function calcularMetricasAlbumes(temporadaId = obtenerTemporadaActivaId()) {
   return calcularMetricasHistoricas(
-    ALBUMES,
+    coleccionCatalogoTemporada("albumes", temporadaId),
     filtrarRegistrosTemporada(cargarRegistrosAlbumes(), temporadaId),
     item => item.id,
     registro => registro.albumId,
@@ -1638,7 +1800,7 @@ function calcularMetricasAlbumes(temporadaId = obtenerTemporadaActivaId()) {
 
 function calcularMetricasBsides(temporadaId = obtenerTemporadaActivaId()) {
   return calcularMetricasHistoricas(
-    BSIDES,
+    coleccionCatalogoTemporada("bsides", temporadaId),
     filtrarRegistrosTemporada(cargarRegistrosBsides(), temporadaId),
     item => item.id,
     registro => registro.bsideId,
@@ -1647,7 +1809,7 @@ function calcularMetricasBsides(temporadaId = obtenerTemporadaActivaId()) {
 }
 
 function calcularMetricasArtistas(categoria, temporadaId = obtenerTemporadaActivaId()) {
-  const items = ARTISTAS.filter(a => a.categoria === categoria);
+  const items = coleccionCatalogoTemporada("artistas", temporadaId).filter(a => a.categoria === categoria);
   const ids = new Set(items.map(a => String(a.id)));
   const registros = filtrarRegistrosTemporada(cargarRegistrosArtistas(), temporadaId).filter(r => ids.has(String(r.artistaId)));
   return calcularMetricasHistoricas(

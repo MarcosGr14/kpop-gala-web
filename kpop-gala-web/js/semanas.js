@@ -19,7 +19,7 @@ document.addEventListener("DOMContentLoaded", () => {
 function renderOpcionesSemana() {
   const selSemana = document.getElementById("filtro-semana");
   const valorActual = selSemana.value || "todas";
-  const registros = filtrarRegistrosCatalogoActivos("canciones", filtrarRegistrosTemporada(cargarRegistros()));
+  const registros = filtrarHistorialCatalogo("canciones", filtrarRegistrosTemporada(cargarRegistros()));
   const semanasUsadas = [...new Set(registros.map(r => r.semanaId))];
 
   selSemana.innerHTML = `<option value="todas">Todas las semanas</option>`;
@@ -50,7 +50,7 @@ function actualizarVista() {
 }
 
 function renderResumen(semFiltro = "todas", perFiltro = "todas") {
-  const registros = filtrarRegistrosCatalogoActivos("canciones", filtrarRegistrosTemporada(cargarRegistros())).filter(r => {
+  const registros = filtrarHistorialCatalogo("canciones", filtrarRegistrosTemporada(cargarRegistros())).filter(r => {
     const matchSem = semFiltro === "todas" || r.semanaId === semFiltro;
     const matchPer = perFiltro === "todas" || r.personaId === perFiltro;
     return matchSem && matchPer;
@@ -73,7 +73,7 @@ function renderSemanas(semFiltro = "todas", perFiltro = "todas") {
   conectarAccionesDatos(container, { eliminar: eliminarEnSemana });
   container.innerHTML = "";
 
-  const registros = filtrarRegistrosCatalogoActivos("canciones", filtrarRegistrosTemporada(cargarRegistros()));
+  const registros = filtrarHistorialCatalogo("canciones", filtrarRegistrosTemporada(cargarRegistros()));
   const semanasAMostrar = semFiltro === "todas"
     ? SEMANAS.filter(s => registros.some(r => r.semanaId === s.id))
     : SEMANAS.filter(s => s.id === semFiltro);
@@ -114,13 +114,16 @@ function renderSemanas(semFiltro = "todas", perFiltro = "todas") {
 }
 
 function formatoPosiciones(r) {
-  // Registro nuevo: Spotify + Instafest. Registro antiguo: posición única.
   if (r.posSpotify !== undefined || r.posInstafest !== undefined) {
-    const spot = Number(r.posSpotify) > 0 ? `S#${escaparHTML(r.posSpotify)}` : "S—";
-    const insta = Number(r.posInstafest) > 0 ? `I#${escaparHTML(r.posInstafest)}` : "I—";
-    return `${spot}<br><small>${insta}</small>`;
+    const posiciones = [["Spotify", r.posSpotify], ["Instafest", r.posInstafest]]
+      .filter(([, valor]) => Number(valor) > 0);
+    return posiciones.map(([nombre, valor]) =>
+      `<span class="str-position"><span>${nombre}</span> <strong>#${escaparHTML(valor)}</strong></span>`
+    ).join("") || '<span class="str-position">Sin posición</span>';
   }
-  return r.posicion ? `#${escaparHTML(r.posicion)}<br><small>legacy</small>` : "—";
+  return r.posicion
+    ? `<span class="str-position">Histórica <strong>#${escaparHTML(r.posicion)}</strong></span>`
+    : '<span class="str-position">Sin posición</span>';
 }
 
 function posicionOrden(r) {
@@ -160,7 +163,7 @@ function renderTabla(entradas) {
 
   return `
     <div class="semana-tabla-header">
-      <span>Pos.</span>
+      <span>Posiciones</span>
       <span>🎵</span>
       <span>Canción</span>
       <span style="text-align:center">Persona</span>

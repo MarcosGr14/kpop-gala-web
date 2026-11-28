@@ -32,7 +32,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
   ["p1", "p2"].forEach(pid => {
     const selCancion = document.getElementById(`cancion-${pid}`);
-    if (selCancion) CANCIONES.filter(c => !c.archivado).forEach(c => {
+    if (selCancion) coleccionCatalogoActiva("canciones").forEach(c => {
       const opt = document.createElement("option");
       opt.value = c.id;
       opt.textContent = `${c.nombre} — ${c.artista}`;
@@ -40,7 +40,7 @@ document.addEventListener("DOMContentLoaded", () => {
     });
 
     const selAlbum = document.getElementById(`album-${pid}`);
-    if (selAlbum) ALBUMES.filter(a => !a.archivado).forEach(a => {
+    if (selAlbum) coleccionCatalogoActiva("albumes").forEach(a => {
       const opt = document.createElement("option");
       opt.value = a.id;
       opt.textContent = `${a.nombre} — ${a.artista}`;
@@ -52,7 +52,7 @@ document.addEventListener("DOMContentLoaded", () => {
     const poblarArt = () => {
       if (!catSelect || !artSelect) return;
       artSelect.innerHTML = "";
-      ARTISTAS.filter(a => a.categoria === catSelect.value && !a.archivado).forEach(a => {
+      coleccionCatalogoActiva("artistas").filter(a => a.categoria === catSelect.value).forEach(a => {
         const opt = document.createElement("option");
         opt.value = a.id;
         opt.textContent = a.nombre;
@@ -66,7 +66,7 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     const selBside = document.getElementById(`bside-${pid}`);
-    if (selBside) BSIDES.filter(b => !b.archivado).forEach(b => {
+    if (selBside) coleccionCatalogoActiva("bsides").forEach(b => {
       const opt = document.createElement("option");
       opt.value = b.id;
       opt.textContent = `${b.nombre} — ${b.artista}`;
@@ -169,6 +169,10 @@ function guardarEntrada(pid) {
 
   if (temporadaEstaCerrada()) return mostrarToast("🔒 Esta temporada está cerrada.", "error");
   const temporadaId = obtenerTemporadaActivaId();
+  if (obtenerTemporadaPorId(temporadaId)?.competencia &&
+      !coleccionCatalogoActiva("canciones", temporadaId).some(item => String(item.id) === String(cancionId))) {
+    return mostrarToast("Este elemento ya no participa en la temporada.", "error");
+  }
   const cancionActual = CANCIONES.find(c => c.id === cancionId);
   const registros = cargarRegistros();
   const registrosTemporada = filtrarRegistrosTemporada(registros, temporadaId);
@@ -207,6 +211,10 @@ function guardarEntradaAlbum(pid) {
 
   if (temporadaEstaCerrada()) return mostrarToast("🔒 Esta temporada está cerrada.", "error");
   const temporadaId = obtenerTemporadaActivaId();
+  if (obtenerTemporadaPorId(temporadaId)?.competencia &&
+      !coleccionCatalogoActiva("albumes", temporadaId).some(item => String(item.id) === String(albumId))) {
+    return mostrarToast("Este elemento ya no participa en la temporada.", "error");
+  }
   const albumActual = ALBUMES.find(a => a.id === albumId);
   const registros = cargarRegistrosAlbumes();
   const registrosTemporada = filtrarRegistrosTemporada(registros, temporadaId);
@@ -245,6 +253,10 @@ function guardarEntradaArtista(pid) {
 
   if (temporadaEstaCerrada()) return mostrarToast("🔒 Esta temporada está cerrada.", "error");
   const temporadaId = obtenerTemporadaActivaId();
+  if (obtenerTemporadaPorId(temporadaId)?.competencia &&
+      !coleccionCatalogoActiva("artistas", temporadaId).some(item => String(item.id) === String(artistaId))) {
+    return mostrarToast("Este elemento ya no participa en la temporada.", "error");
+  }
   const registros = cargarRegistrosArtistas();
   const registrosTemporada = filtrarRegistrosTemporada(registros, temporadaId);
   const chequearDups = ignorarId => registrosTemporada.find(r => r.semanaId === semanaId && r.personaId === pid && r.artistaId === artistaId && r.id !== ignorarId)
@@ -279,6 +291,10 @@ function guardarEntradaBside(pid) {
 
   if (temporadaEstaCerrada()) return mostrarToast("🔒 Esta temporada está cerrada.", "error");
   const temporadaId = obtenerTemporadaActivaId();
+  if (obtenerTemporadaPorId(temporadaId)?.competencia &&
+      !coleccionCatalogoActiva("bsides", temporadaId).some(item => String(item.id) === String(bsideId))) {
+    return mostrarToast("Este elemento ya no participa en la temporada.", "error");
+  }
   const registros = cargarRegistrosBsides();
   const registrosTemporada = filtrarRegistrosTemporada(registros, temporadaId);
   const chequearDups = ignorarId => registrosTemporada.find(r => r.semanaId === semanaId && r.personaId === pid && r.bsideId === bsideId && r.id !== ignorarId)
@@ -435,7 +451,7 @@ function posicionesHTML(r) {
 }
 
 function renderHistorial() {
-  const registros = filtrarRegistrosCatalogoActivos("canciones", filtrarRegistrosTemporada(cargarRegistros()))
+  const registros = filtrarHistorialCatalogo("canciones", filtrarRegistrosTemporada(cargarRegistros()))
     .filter(r => r.semanaId === document.getElementById("semana-global").value)
     .sort((a, b) => obtenerPuntajeRegistro(b) - obtenerPuntajeRegistro(a));
   const container = document.getElementById("historial-list"); if (!container) return;
@@ -452,7 +468,7 @@ function renderHistorial() {
 }
 
 function renderHistorialAlbumes() {
-  const registros = filtrarRegistrosCatalogoActivos("albumes", filtrarRegistrosTemporada(cargarRegistrosAlbumes())).filter(r => r.semanaId === document.getElementById("semana-global").value).sort((a, b) => obtenerPuntajeRegistro(b) - obtenerPuntajeRegistro(a));
+  const registros = filtrarHistorialCatalogo("albumes", filtrarRegistrosTemporada(cargarRegistrosAlbumes())).filter(r => r.semanaId === document.getElementById("semana-global").value).sort((a, b) => obtenerPuntajeRegistro(b) - obtenerPuntajeRegistro(a));
   const container = document.getElementById("historial-albumes-list"); if (!container) return;
   conectarAccionesDatos(container, { "editar-album": cargarEdicionAlbum, "eliminar-album": eliminarRegistroAlbum });
   container.innerHTML = registros.length ? "" : "<p style='text-align:center;color:var(--text-muted);font-size:0.85rem;'>Vacío</p>";
@@ -467,7 +483,7 @@ function renderHistorialAlbumes() {
 }
 
 function renderHistorialArtistas() {
-  const registros = filtrarRegistrosCatalogoActivos("artistas", filtrarRegistrosTemporada(cargarRegistrosArtistas())).filter(r => r.semanaId === document.getElementById("semana-global").value).sort((a, b) => obtenerPuntajeRegistro(b) - obtenerPuntajeRegistro(a));
+  const registros = filtrarHistorialCatalogo("artistas", filtrarRegistrosTemporada(cargarRegistrosArtistas())).filter(r => r.semanaId === document.getElementById("semana-global").value).sort((a, b) => obtenerPuntajeRegistro(b) - obtenerPuntajeRegistro(a));
   const container = document.getElementById("historial-artistas-list"); if (!container) return;
   conectarAccionesDatos(container, { "editar-artista": cargarEdicionArtista, "eliminar-artista": eliminarRegistroArtista });
   container.innerHTML = registros.length ? "" : "<p style='text-align:center;color:var(--text-muted);font-size:0.85rem;'>Vacío</p>";
@@ -482,7 +498,7 @@ function renderHistorialArtistas() {
 }
 
 function renderHistorialBsides() {
-  const registros = filtrarRegistrosCatalogoActivos("bsides", filtrarRegistrosTemporada(cargarRegistrosBsides())).filter(r => r.semanaId === document.getElementById("semana-global").value).sort((a, b) => obtenerPuntajeRegistro(b) - obtenerPuntajeRegistro(a));
+  const registros = filtrarHistorialCatalogo("bsides", filtrarRegistrosTemporada(cargarRegistrosBsides())).filter(r => r.semanaId === document.getElementById("semana-global").value).sort((a, b) => obtenerPuntajeRegistro(b) - obtenerPuntajeRegistro(a));
   const container = document.getElementById("historial-bsides-list"); if (!container) return;
   conectarAccionesDatos(container, { "editar-bside": cargarEdicionBside, "eliminar-bside": eliminarRegistroBside });
   container.innerHTML = registros.length ? "" : "<p style='text-align:center;color:var(--text-muted);font-size:0.85rem;'>Vacío</p>";

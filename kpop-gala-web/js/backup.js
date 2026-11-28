@@ -3,6 +3,8 @@
 // ============================================================
 
 let restaurandoDatos = false;
+let guardandoPerfiles = false;
+const fotosParaQuitar = new Set();
 
 function bloquearRestauracionUI(bloquear) {
   restaurandoDatos = bloquear;
@@ -25,6 +27,20 @@ document.addEventListener("DOMContentLoaded", () => {
   renderPerfiles();
 
   document.getElementById("btn-guardar-perfiles")?.addEventListener("click", guardarPerfilesDesdeUI);
+  for (const pid of ["p1", "p2"]) {
+    const foto = document.getElementById(`perfil-${pid}-foto`);
+    const quitar = document.getElementById(`perfil-${pid}-quitar`);
+    foto?.addEventListener("change", () => {
+      if (foto.files?.[0]) fotosParaQuitar.delete(pid);
+    });
+    quitar?.addEventListener("click", () => {
+      fotosParaQuitar.add(pid);
+      foto.value = "";
+      quitar.hidden = true;
+      const persona = obtenerPersonaUI(pid);
+      document.getElementById(`perfil-${pid}-preview`).textContent = persona.emoji;
+    });
+  }
   document.getElementById("btn-exportar").addEventListener("click", exportarDatos);
 
   input.addEventListener("change", () => {
@@ -34,7 +50,7 @@ document.addEventListener("DOMContentLoaded", () => {
   });
 
   btnImportar.addEventListener("click", async () => {
-    if (!archivoSeleccionado || restaurandoDatos) return;
+    if (!archivoSeleccionado || restaurandoDatos || guardandoPerfiles) return;
     bloquearRestauracionUI(true);
     try {
       const texto = await archivoSeleccionado.text();
@@ -107,7 +123,7 @@ async function exportarDatos() {
 }
 
 async function restaurarBackupLocal(tipo) {
-  if (restaurandoDatos) return;
+  if (restaurandoDatos || guardandoPerfiles) return;
   bloquearRestauracionUI(true);
   try {
     const snapshot = tipo === "inicial" ? obtenerBackupInicial() : obtenerUltimoBackupSeguridad();
@@ -127,35 +143,74 @@ async function restaurarBackupLocal(tipo) {
 
 function renderPerfiles() {
   const cfg = cargarConfiguracion();
-  const nombre1 = document.getElementById("perfil-p1-nombre");
-  const nombre2 = document.getElementById("perfil-p2-nombre");
-  const emoji1 = document.getElementById("perfil-p1-emoji");
-  const emoji2 = document.getElementById("perfil-p2-emoji");
-  if (nombre1) nombre1.value = cfg.p1.nombre;
-  if (nombre2) nombre2.value = cfg.p2.nombre;
-  if (emoji1) emoji1.value = cfg.p1.emoji;
-  if (emoji2) emoji2.value = cfg.p2.emoji;
+  fotosParaQuitar.clear();
+  for (const pid of ["p1", "p2"]) {
+    const nombre = document.getElementById(`perfil-${pid}-nombre`);
+    const emoji = document.getElementById(`perfil-${pid}-emoji`);
+    const foto = document.getElementById(`perfil-${pid}-foto`);
+    const preview = document.getElementById(`perfil-${pid}-preview`);
+    const quitar = document.getElementById(`perfil-${pid}-quitar`);
+    if (nombre) nombre.value = cfg[pid].nombre;
+    if (emoji) emoji.value = cfg[pid].emoji;
+    if (foto) foto.value = "";
+    if (preview) preview.innerHTML = htmlAvatarPerfil(cfg[pid]);
+    if (quitar) quitar.hidden = !cfg[pid].foto;
+  }
 }
 
-function guardarPerfilesDesdeUI() {
-  const cfg = {
-    p1: {
-      nombre: document.getElementById("perfil-p1-nombre")?.value,
-      emoji: document.getElementById("perfil-p1-emoji")?.value,
-    },
-    p2: {
-      nombre: document.getElementById("perfil-p2-nombre")?.value,
-      emoji: document.getElementById("perfil-p2-emoji")?.value,
-    },
-  };
-
-  if (!guardarConfiguracion(cfg)) {
-    mostrarMensaje("⚠️ No se pudieron guardar los nombres.", "error");
-    return;
+async function prepararFotoPerfil(archivo) {
+  if (!/^image\/(?:jpeg|png|webp|avif|gif)$/.test(archivo.type) || archivo.size > 15 * 1024 * 1024) {
+    throw new Error("Elige una imagen JPG, PNG, WebP, AVIF o GIF de hasta 15 MB.");
   }
-  renderPerfiles();
-  aplicarConfiguracionUI();
-  mostrarMensaje("✅ Participantes actualizados. Tus registros siguen usando p1 y p2 internamente.", "success");
+  const url = URL.createObjectURL(archivo);
+  try {
+    const imagen = new Image();
+    imagen.src = url;
+    await imagen.decode();
+    const lado = Math.min(imagen.naturalWidth, imagen.naturalHeight);
+    if (!lado) throw new Error("La imagen está vacía.");
+    const canvas = document.createElement("canvas");
+    canvas.width = canvas.height = 128;
+    const ctx = canvas.getContext("2d");
+    ctx.drawImage(imagen, (imagen.naturalWidth - lado) / 2, (imagen.naturalHeight - lado) / 2,
+      lado, lado, 0, 0, canvas.width, canvas.height);
+    const webp = canvas.toDataURL("image/webp", .78);
+    const foto = fotoPerfilValida(webp) ? webp : canvas.toDataURL("image/jpeg", .65);
+    if (!fotoPerfilValida(foto)) throw new Error("La foto resultante es demasiado grande.");
+    return foto;
+  } catch {
+    throw new Error("No se pudo preparar la foto. Prueba con otra imagen.");
+  } finally {
+    URL.revokeObjectURL(url);
+  }
+}
+
+async function guardarPerfilesDesdeUI() {
+  if (guardandoPerfiles || restaurandoDatos) return;
+  const boton = document.getElementById("btn-guardar-perfiles");
+  guardandoPerfiles = true;
+  if (boton) boton.disabled = true;
+  try {
+    const perfiles = await Promise.all(["p1", "p2"].map(async pid => {
+      const nombre = document.getElementById(`perfil-${pid}-nombre`)?.value;
+      const emoji = document.getElementById(`perfil-${pid}-emoji`)?.value;
+      const archivo = document.getElementById(`perfil-${pid}-foto`)?.files?.[0];
+      const quitar = fotosParaQuitar.has(pid);
+      const perfil = { nombre, emoji };
+      if (archivo) perfil.foto = await prepararFotoPerfil(archivo);
+      else if (quitar) perfil.foto = null;
+      return [pid, perfil];
+    }));
+    if (!guardarConfiguracion(Object.fromEntries(perfiles))) throw new Error("No se pudieron guardar los perfiles.");
+    renderPerfiles();
+    aplicarConfiguracionUI();
+    mostrarMensaje("Perfiles actualizados.", "success");
+  } catch (error) {
+    mostrarMensaje(error.message || "No se pudieron guardar los perfiles.", "error");
+  } finally {
+    guardandoPerfiles = false;
+    if (boton) boton.disabled = false;
+  }
 }
 
 function mostrarMensaje(texto, tipo = "success") {

@@ -143,7 +143,7 @@
   border-radius: var(--radius-md);
   background: rgba(255,255,255,.72);
 }
-.profile-field > span { display: block; font-weight: 800; font-size: .78rem; margin-bottom: .45rem; color: var(--text-soft); }
+.profile-field > label { display: block; font-weight: 800; font-size: .78rem; margin-bottom: .45rem; color: var(--text-soft); }
 .p1-field { border-top: 3px solid var(--p1); }
 .p2-field { border-top: 3px solid var(--p2); }
 .profile-input-row { display: grid; grid-template-columns: 58px 1fr; gap: .5rem; }
@@ -185,4 +185,31 @@
   display: flex;
   flex-wrap: wrap;
   gap: .5rem;
+}
+
+.profile-photo-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin-top: var(--space-3);
+}
+.profile-photo-preview {
+  width: var(--tap-size);
+  height: var(--tap-size);
+  display: grid;
+  place-items: center;
+  border-radius: var(--r-squircle);
+  background: var(--surface-3);
+}
+.profile-photo-input { min-width: 0; flex: 1 1 12rem; }
+.profile-photo-input input { width: 100%; min-height: var(--tap-size); }
+.profile-photo-input input::file-selector-button {
+  min-height: var(--tap-size);
+  padding-inline: var(--space-2);
+  border: 1px solid var(--line-control);
+  border-radius: var(--r-full);
+  background: var(--surface-1);
+  color: var(--text);
+  font: inherit;
 }

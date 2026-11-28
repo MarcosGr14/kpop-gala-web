@@ -35,7 +35,9 @@ function cardTemporada(t, activa) {
       <a class="season-btn" href="hall-of-fame.html?season=${encodeURIComponent(t.id)}">👑 Hall</a>
       <button class="season-btn" data-action="edit">Editar</button>
       ${t.estado==="cerrada"?`<button class="season-btn success" data-action="reopen">Reabrir</button>`:`<button class="season-btn" data-action="close">Cerrar</button>`}
-      ${t.id!==KPOP_GALA_LEGACY_SEASON_ID&&!total?`<button class="season-btn danger" data-action="delete">Eliminar</button>`:""}
+      ${t.anio > Number(KPOP_GALA_LEGACY_SEASON_ID) && !t.competencia && t.estado !== "cerrada" && !total
+        ? '<button class="season-btn" data-action="enable-competition">Habilitar nominaciones</button>' : ""}
+      ${t.id!==KPOP_GALA_LEGACY_SEASON_ID&&!total&&!temporadaTieneParticipantes(t.id)?`<button class="season-btn danger" data-action="delete">Eliminar</button>`:""}
     </div></article>`;
 }
 
@@ -70,7 +72,8 @@ function manejarAccionTemporada(e){
   try{
     if(btn.dataset.action==="activate"){activarTemporada(id);location.reload();return}
     if(btn.dataset.action==="edit"){abrirEditorTemporada(temp);return}
-    if(btn.dataset.action==="close"){if(!confirm(`Cerrar ${temp.nombre}? Se guardarán automáticamente sus ganadores actuales en el Hall of Fame y se bloquearán nuevos registros.`))return;cerrarTemporada(id);}
+    if(btn.dataset.action==="enable-competition") habilitarCompetenciaTemporada(id);
+    if(btn.dataset.action==="close"){if(!confirm(temp.competencia ? `¿Cerrar ${temp.nombre}? Se guardarán como finalistas todos los que siguen en competencia, ordenados por puntos. Se bloquearán nuevos registros.` : `Cerrar ${temp.nombre}? Se guardarán automáticamente sus ganadores actuales en el Hall of Fame y se bloquearán nuevos registros.`))return;cerrarTemporada(id);}
     if(btn.dataset.action==="reopen"){if(!confirm(`Reabrir ${temp.nombre}? Volverá a aceptar registros si la activas.`))return;reabrirTemporada(id);}
     if(btn.dataset.action==="delete"){if(!confirm(`Eliminar ${temp.nombre}? Solo se permite porque no contiene registros.`))return;eliminarTemporada(id);}
     renderTemporadas();toastTemporada("Temporada actualizada","success");

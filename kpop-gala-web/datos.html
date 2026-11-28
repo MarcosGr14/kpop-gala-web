@@ -99,24 +99,40 @@
         <h2 id="profile-settings-title">Personalizar participantes</h2>
         <p>Puedes cambiar cómo se muestran P1 y P2. Internamente seguirán siendo <code>p1</code> y <code>p2</code>, así que tus registros no se modifican.</p>
       </div>
-      <button id="btn-guardar-perfiles" class="data-action primary">Guardar nombres</button>
+      <button id="btn-guardar-perfiles" class="data-action primary">Guardar perfiles</button>
     </div>
 
     <div class="profile-grid">
-      <label class="profile-field p1-field">
-        <span>Participante 1</span>
+      <div class="profile-field p1-field">
+        <label for="perfil-p1-nombre">Participante 1</label>
         <div class="profile-input-row">
           <input id="perfil-p1-emoji" class="profile-emoji" type="text" maxlength="4" aria-label="Emoji de participante 1">
           <input id="perfil-p1-nombre" type="text" maxlength="28" placeholder="Persona 1">
         </div>
-      </label>
-      <label class="profile-field p2-field">
-        <span>Participante 2</span>
+        <div class="profile-photo-row">
+          <span class="profile-photo-preview" id="perfil-p1-preview" aria-hidden="true"></span>
+          <label class="profile-photo-input">
+            <span>Foto de perfil <span class="sr-only">del participante 1</span></span>
+            <input id="perfil-p1-foto" type="file" accept="image/jpeg,image/png,image/webp,image/avif,image/gif">
+          </label>
+          <button class="data-action" id="perfil-p1-quitar" type="button" hidden>Quitar foto</button>
+        </div>
+      </div>
+      <div class="profile-field p2-field">
+        <label for="perfil-p2-nombre">Participante 2</label>
         <div class="profile-input-row">
           <input id="perfil-p2-emoji" class="profile-emoji" type="text" maxlength="4" aria-label="Emoji de participante 2">
           <input id="perfil-p2-nombre" type="text" maxlength="28" placeholder="Persona 2">
         </div>
-      </label>
+        <div class="profile-photo-row">
+          <span class="profile-photo-preview" id="perfil-p2-preview" aria-hidden="true"></span>
+          <label class="profile-photo-input">
+            <span>Foto de perfil <span class="sr-only">del participante 2</span></span>
+            <input id="perfil-p2-foto" type="file" accept="image/jpeg,image/png,image/webp,image/avif,image/gif">
+          </label>
+          <button class="data-action" id="perfil-p2-quitar" type="button" hidden>Quitar foto</button>
+        </div>
+      </div>
     </div>
   </section>
 

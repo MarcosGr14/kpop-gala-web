@@ -21,15 +21,21 @@ La aplicación funciona en el navegador, guarda los datos en el dispositivo y se
 | **Semanas** | Filtra el historial por semana o participante. Puedes eliminar registros y deshacer la eliminación durante unos segundos. |
 | **Analytics** | Explora líderes, movimientos y perfiles con gráficas de posiciones, puntos semanales y acumulados. |
 | **Catálogo** | Agrega o edita canciones, artistas, álbumes y B-Sides. Sube portadas y archiva entradas conservando su historial. |
-| **Temporadas** | Crea, activa, cierra o reabre temporadas. Cada una tiene sus propios registros y rankings, con un catálogo compartido. |
+| **Temporadas** | Crea, activa, cierra o reabre temporadas. Cada una conserva sus propios registros. Desde la segunda edición, los artistas se nominan y las canciones, álbumes y B-Sides pertenecen a su edición. |
 | **Hall of Fame** | Guarda los ganadores de cada temporada. Al cerrarla, los líderes de los rankings sirven como selección inicial y puedes editar los premios manualmente. |
-| **Datos** | Personaliza los nombres y emojis de los dos participantes. Exporta e importa copias de seguridad en JSON. |
+| **Datos** | Personaliza los nombres, emojis y fotos de los dos participantes. Exporta e importa copias de seguridad en JSON. |
 
 ## Cómo funciona la puntuación
 
 Cada entrada se registra para un participante, una semana y una temporada. Las posiciones de **Spotify** e **Instafest** se ingresan en el formulario y puntúan por separado. El primer puesto aporta 15 puntos, el segundo 14 y así sucesivamente hasta el puesto 15, que aporta un punto. Una posición ausente o fuera de ese rango aporta cero. **Cada reproducción suma un punto**.
 
 Por ejemplo, el puesto 3 en Spotify, el puesto 10 en Instafest y 12 reproducciones suman **31 puntos** (13 + 6 + 12). El ranking acumula los puntos de ambos participantes y muestra cuánto aportó cada uno.
+
+## Nominaciones y finalistas
+
+Desde la segunda temporada, **Catálogo → Artistas** muestra los candidatos. Elige su categoría y pulsa **Nominar** para incluirlos en el ranking. En el catálogo de la temporada también puedes marcar **Eliminar de esta temporada**. El filtro **Eliminados de esta temporada** permite reactivar a quien quieras reincorporar. Dar de baja a alguien conserva sus registros y puntos.
+
+El **Hall of Fame** muestra la lista provisional por categoría. Al cerrar la temporada guarda todos los finalistas que decidiste mantener, ordenados por puntos. La siguiente edición empieza con sus propias canciones, álbumes y B-Sides y vuelve a abrir las nominaciones de artistas. Las ediciones anteriores conservan su historial y sus finalistas.
 
 ## Instalación y uso sin conexión
 

@@ -27,15 +27,43 @@ window.addEventListener("DOMContentLoaded", () => {
   else { if (tipo && KG_ANALYTICS[tipo]) kgAnalyticsTipo = tipo; renderDashboard(); }
 });
 
+const DATOS_ANALYTICS = {
+  canciones: { cargar: cargarRegistros, campo: "cancionId" },
+  artistas: { cargar: cargarRegistrosArtistas, campo: "artistaId" },
+  albumes: { cargar: cargarRegistrosAlbumes, campo: "albumId" },
+  bsides: { cargar: cargarRegistrosBsides, campo: "bsideId" },
+};
+
+function catalogoAnalytics(tipo, historico = false) {
+  const temporada = obtenerTemporadaPorId(kgAnalyticsSeasonId);
+  const activos = coleccionCatalogoActiva(tipo, kgAnalyticsSeasonId);
+  if (!temporada?.competencia) return activos;
+
+  const todos = coleccionCatalogoTemporada(tipo, kgAnalyticsSeasonId);
+  const base = historico || temporada.estado === "cerrada" ? todos : activos;
+  const { cargar, campo } = DATOS_ANALYTICS[tipo];
+  const propios = new Set(todos.map(item => String(item.id)));
+  // Older backups can contain records for an item outside the new competition catalog.
+  const ids = new Set(filtrarRegistrosTemporada(cargar(), kgAnalyticsSeasonId).map(r => String(r[campo])));
+  return [...base, ...coleccionCatalogo(tipo).filter(item => {
+    const id = String(item.id);
+    return ids.has(id) && !propios.has(id);
+  })];
+}
+
 function contextoTipo(tipo, itemEspecifico = null) {
-  const map = {
-    canciones: { items: coleccionCatalogoActiva("canciones"), registros: filtrarRegistrosCatalogoActivos("canciones", filtrarRegistrosTemporada(cargarRegistros(), kgAnalyticsSeasonId)), campo: "cancionId" },
-    artistas:  { items: coleccionCatalogoActiva("artistas"), registros: filtrarRegistrosCatalogoActivos("artistas", filtrarRegistrosTemporada(cargarRegistrosArtistas(), kgAnalyticsSeasonId)), campo: "artistaId" },
-    albumes:   { items: coleccionCatalogoActiva("albumes"), registros: filtrarRegistrosCatalogoActivos("albumes", filtrarRegistrosTemporada(cargarRegistrosAlbumes(), kgAnalyticsSeasonId)), campo: "albumId" },
-    bsides:    { items: coleccionCatalogoActiva("bsides"), registros: filtrarRegistrosCatalogoActivos("bsides", filtrarRegistrosTemporada(cargarRegistrosBsides(), kgAnalyticsSeasonId)), campo: "bsideId" },
+  const fuente = DATOS_ANALYTICS[tipo];
+  if (!fuente) return null;
+  const itemsActivos = catalogoAnalytics(tipo);
+  const itemHistorico = itemEspecifico && !itemsActivos.some(x => String(x.id) === String(itemEspecifico.id));
+  const items = itemHistorico ? catalogoAnalytics(tipo, true) : itemsActivos;
+  const idsValidos = new Set(items.map(item => String(item.id)));
+  const ctx = {
+    items,
+    campo: fuente.campo,
+    registros: filtrarRegistrosTemporada(fuente.cargar(), kgAnalyticsSeasonId)
+      .filter(registro => idsValidos.has(String(registro[fuente.campo]))),
   };
-  const ctx = map[tipo];
-  if (!ctx) return null;
   if (tipo === "artistas" && itemEspecifico?.categoria) {
     const ids = new Set(ctx.items.filter(a => a.categoria === itemEspecifico.categoria).map(a => String(a.id)));
     return {
@@ -48,7 +76,7 @@ function contextoTipo(tipo, itemEspecifico = null) {
 }
 
 function itemPorTipo(tipo, id) {
-  return coleccionCatalogoActiva(tipo).find(x => String(x.id) === String(id)) || null;
+  return catalogoAnalytics(tipo, true).find(x => String(x.id) === String(id)) || null;
 }
 
 function subtituloItem(tipo, item) {
@@ -126,7 +154,7 @@ function topGlobalPorTipo() {
 function mayorMovimiento() {
   const candidatos = [];
   Object.keys(KG_ANALYTICS).forEach(tipo => {
-    coleccionCatalogoActiva(tipo).forEach(item => candidatos.push({ tipo, item, m:metricasItem(tipo, item) }));
+    catalogoAnalytics(tipo).forEach(item => candidatos.push({ tipo, item, m:metricasItem(tipo, item) }));
   });
   return candidatos.filter(x => x.m?.estadoMovimiento === "up").sort((a,b)=>(b.m.movimiento||0)-(a.m.movimiento||0))[0] || null;
 }
@@ -134,7 +162,7 @@ function mayorMovimiento() {
 function veteranoRanking() {
   const candidatos = [];
   Object.keys(KG_ANALYTICS).forEach(tipo => {
-    coleccionCatalogoActiva(tipo).forEach(item => candidatos.push({tipo,item,m:metricasItem(tipo,item)}));
+    catalogoAnalytics(tipo).forEach(item => candidatos.push({tipo,item,m:metricasItem(tipo,item)}));
   });
   return candidatos.filter(x => x.m?.semanasEnRanking > 0).sort((a,b)=>(b.m.semanasEnRanking||0)-(a.m.semanasEnRanking||0))[0] || null;
 }
@@ -187,9 +215,9 @@ function renderDashboardContenido(st,cfg) {
     <section class="analytics-section fade-up">
       <div class="analytics-section-head"><div><h2>${escaparHTML(cfg.p1.nombre)} vs ${escaparHTML(cfg.p2.nombre)}</h2><p>Comparativa de puntos acumulados en toda la gala.</p></div></div>
       <div class="duel">
-        <div class="duel-person"><small>${escaparHTML(cfg.p1.emoji)} ${escaparHTML(cfg.p1.nombre)}</small><strong>${st.p1.toLocaleString()}</strong><small>${pctP1}% de los puntos</small></div>
+        <div class="duel-person"><small>${htmlAvatarPerfil(cfg.p1)} ${escaparHTML(cfg.p1.nombre)}</small><strong>${st.p1.toLocaleString()}</strong><small>${pctP1}% de los puntos</small></div>
         <div class="duel-vs">VS</div>
-        <div class="duel-person"><small>${escaparHTML(cfg.p2.emoji)} ${escaparHTML(cfg.p2.nombre)}</small><strong>${st.p2.toLocaleString()}</strong><small>${100-pctP1}% de los puntos</small></div>
+        <div class="duel-person"><small>${htmlAvatarPerfil(cfg.p2)} ${escaparHTML(cfg.p2.nombre)}</small><strong>${st.p2.toLocaleString()}</strong><small>${100-pctP1}% de los puntos</small></div>
         <div class="duel-bar" title="Distribución P1/P2"><div style="width:${pctP1}%"></div></div>
       </div>
     </section>
@@ -242,7 +270,7 @@ function renderListadoTipo(tipo) {
   const info=KG_ANALYTICS[tipo];
   const ranking=rankingAcumulado(tipo);
   const rankPos=new Map(ranking.map((x,i)=>[String(x.item.id),i+1]));
-  let items=[...coleccionCatalogoActiva(tipo)];
+  let items=[...catalogoAnalytics(tipo)];
   items.sort((a,b)=>(rankPos.get(String(a.id))??9999)-(rankPos.get(String(b.id))??9999)||String(a.nombre).localeCompare(String(b.nombre),"es"));
   cont.innerHTML=`
     <section class="analytics-section fade-up">
@@ -307,7 +335,7 @@ function renderDetalle(tipo,id) {
 }
 
 function detailKpi(label,value){return `<div class="detail-kpi"><small>${label}</small><strong>${value}</strong></div>`}
-function duelDetalle(p1,p2){const cfg=cargarConfiguracion();const total=p1+p2||1;const pct=Math.round(p1/total*100);return `<div class="duel"><div class="duel-person"><small>${escaparHTML(cfg.p1.emoji)} ${escaparHTML(cfg.p1.nombre)}</small><strong>${p1.toLocaleString()}</strong><small>${pct}%</small></div><div class="duel-vs">VS</div><div class="duel-person"><small>${escaparHTML(cfg.p2.emoji)} ${escaparHTML(cfg.p2.nombre)}</small><strong>${p2.toLocaleString()}</strong><small>${100-pct}%</small></div><div class="duel-bar"><div style="width:${pct}%"></div></div></div>`}
+function duelDetalle(p1,p2){const cfg=cargarConfiguracion();const total=p1+p2||1;const pct=Math.round(p1/total*100);return `<div class="duel"><div class="duel-person"><small>${htmlAvatarPerfil(cfg.p1)} ${escaparHTML(cfg.p1.nombre)}</small><strong>${p1.toLocaleString()}</strong><small>${pct}%</small></div><div class="duel-vs">VS</div><div class="duel-person"><small>${htmlAvatarPerfil(cfg.p2)} ${escaparHTML(cfg.p2.nombre)}</small><strong>${p2.toLocaleString()}</strong><small>${100-pct}%</small></div><div class="duel-bar"><div style="width:${pct}%"></div></div></div>`}
 
 function graficaSVG(datos,invertir=false,color="var(--violeta)") {
   const validos=datos.filter(x=>Number.isFinite(x.value)); if(!validos.length)return `<div class="chart-empty">Aún no hay suficientes datos.</div>`;
