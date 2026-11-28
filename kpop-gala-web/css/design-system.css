@@ -1,4 +1,4 @@
-/* KPOP GALA — Design System, phase 1.
+/* BloomRank — Shared component styles.
    Loaded after page CSS. Existing layout, selectors and JS remain intact.
    `body` gives shared paint precedence over legacy CSS injected after load. */
 
@@ -231,6 +231,446 @@ body .rank-card:hover .rank-img-wrap img { transform: none; }
 body .neon-divider { height: 1px; opacity: .45; }
 
 /* Keep semantic status colors after the shared badge paint. */
-body .season-pill.open { color: var(--success); }
+body .season-pill.open { color: var(--signal-positive); }
 body .catalog-badge.custom { color: var(--accent-album); }
-body .catalog-badge.arch { color: var(--danger); }
+body .catalog-badge.arch { color: var(--signal-negative); }
+
+/* Tinta + Volt · Kawaii */
+body {
+  --heading-size: clamp(2rem, 5vw, 3.25rem);
+  --section-size: clamp(1.5rem, 3.5vw, 2.125rem);
+  --feature-size: clamp(2.5rem, 8vw, 5.25rem);
+  --character-size: clamp(4.5rem, 13vw, 8rem);
+  --dock-height: 4rem;
+  --content-wide: var(--content-normal);
+  min-height: 100dvh;
+}
+
+.navbar {
+  background: var(--surface-1);
+  backdrop-filter: none;
+  height: 4.25rem;
+}
+
+.nav-logo {
+  min-height: var(--tap-size);
+  color: var(--text);
+  font: 650 1.35rem var(--font-display);
+  letter-spacing: -.025em;
+}
+
+.nav-logo img { border-radius: var(--r-squircle); }
+
+.ui-icon {
+  width: 1.25rem;
+  height: 1.25rem;
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.appearance-control {
+  position: relative;
+  order: 2;
+  display: flex;
+  flex: none;
+  align-items: center;
+  color: var(--text);
+}
+
+.appearance-control svg { position: absolute; left: var(--space-2); pointer-events: none; }
+.appearance-control select {
+  min-width: var(--tap-size);
+  min-height: var(--tap-size);
+  padding: 0 var(--space-2) 0 var(--space-8);
+  background: var(--surface-1);
+  border: 1px solid var(--border);
+  border-radius: var(--r-full);
+  color: var(--text);
+  font: 750 var(--text-xs) var(--font-body);
+}
+
+.nav-link, .nav-more-toggle, .nav-menu-toggle { min-height: var(--tap-size); }
+.nav-menu-toggle { order: 3; min-width: var(--tap-size); }
+.nav-panel { background: var(--surface-1); }
+.mobile-dock { display: none; }
+
+body .nav-link[aria-current="page"], body .nav-more.nav-has-current .nav-more-toggle {
+  background: var(--surface-2);
+  color: var(--text);
+  box-shadow: inset 0 -2px var(--focus);
+}
+
+body :is(.page-header, .season-page-head, .hof-head, .analytics-head) { text-align: left; }
+body .page-header p { margin-inline: 0; max-width: 60ch; }
+body :is(.page-header h1, .analytics-head h1, .season-page-head h1, .hof-head h1, .detail-hero h1) {
+  font-size: var(--heading-size);
+  font-weight: 700;
+  letter-spacing: -.01em;
+}
+body :is(.page-header h2, .analytics-section h2, .season-section h2, .profile-settings h2) {
+  color: var(--text);
+  font: 600 var(--section-size)/1.15 var(--font-display);
+}
+body .page-header .emoji-badge {
+  padding: var(--space-1) var(--space-3);
+  background: var(--surface-2);
+  color: var(--text);
+  border-radius: var(--r-full);
+  text-transform: none;
+  letter-spacing: 0;
+}
+body .ranking-intro {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--space-5);
+  padding: clamp(1.25rem, 4vw, 3.5rem);
+  background: var(--surface-1);
+  border: 1px solid var(--border);
+  border-radius: var(--r-xl);
+  box-shadow: var(--shadow-2);
+}
+body .ranking-intro h1 { font-size: var(--feature-size); line-height: 1; }
+.ranking-sticker {
+  position: relative;
+  margin-right: clamp(0rem, 2vw, 2rem);
+}
+.ranking-sticker img {
+  display: block;
+  width: var(--character-size);
+  height: var(--character-size);
+  object-fit: cover;
+  border: 3px solid var(--sticker);
+  border-radius: var(--r-squircle);
+  transform: rotate(4deg);
+}
+.ranking-sticker svg {
+  position: absolute;
+  top: calc(-1 * var(--space-3));
+  right: calc(-1 * var(--space-3));
+  color: var(--accent-a);
+}
+.ranking-register {
+  display: inline-flex;
+  min-height: var(--tap-size);
+  align-items: center;
+  gap: var(--space-2);
+  margin-top: var(--space-5);
+  padding-inline: var(--space-4);
+  border-radius: var(--r-full);
+  background: var(--action);
+  box-shadow: 0 3px 0 var(--lip);
+  color: var(--action-text);
+  font-weight: 800;
+}
+
+body :is(.rank-img-wrap, .catalog-thumb, .detail-cover, .hof-cover, .str-img,
+  .analytics-item img, .analytics-item .ai-ph, .top-row img, .hi-img, .person-icon) {
+  overflow: hidden;
+  border-radius: var(--r-squircle);
+}
+body :is(.rank-img-placeholder, .str-img-placeholder, .catalog-placeholder, .ai-ph) {
+  background: var(--surface-3);
+  color: var(--text);
+}
+body #ranking-list .rank-card.pos-1.kg-top-1 {
+  background: linear-gradient(var(--surface-1), var(--surface-1)) padding-box,
+              var(--pearl) border-box;
+  border: 2px solid transparent;
+}
+body .rank-card.pos-1:not(.kg-top-1) {
+  background: var(--surface-1);
+  border-color: var(--border);
+}
+body .rank-card::before { display: none; }
+body :is(.rank-card .rank-pos, .rank-total, .str-pos, .str-pts, .history-table .num) {
+  font-family: var(--font-body);
+  color: var(--text);
+  text-shadow: none;
+}
+body :is(.stat-chip .stat-num, .data-stat span, .catalog-summary-card strong, .analytics-stat strong, .detail-kpi strong) {
+  font-family: var(--font-display);
+  font-size: clamp(1.75rem, 3.2vw, 2.5rem);
+  line-height: 1.1;
+  font-weight: 700;
+  color: var(--text);
+  background: none;
+  -webkit-text-fill-color: currentColor;
+}
+body :is(.stat-chip, .catalog-summary-card, .data-stat) { min-width: 0; }
+body .stat-chip .stat-label { font-size: var(--text-xs); }
+body .stat-chip .stat-num.cyan { color: var(--signal-d); }
+body .stat-chip:first-child { background: var(--surface-2); }
+body .neon-divider { background: var(--line); opacity: 1; box-shadow: none; }
+
+body :is(.form-card, .semana-tabla, .catalog-item, .data-card, .profile-settings,
+ .analytics-stat, .analytics-section, .detail-hero, .chart-card, .season-section, .season-card,
+ .hof-card, .hof-editor, .hof-hero, .active-season-card) { border-radius: var(--r-lg); }
+body :is(.hof-hero, .active-season-card) { background: var(--surface-1); border-color: var(--line); }
+body .hof-card::before, body .active-season-card::after { display: none; }
+body :is(.catalog-dialog, .season-dialog) { max-height: 90dvh; border-radius: var(--r-xl); }
+body .catalog-dialog form { max-height: 89dvh; }
+body .season-dialog { overflow: auto; }
+body :is(.season-pill, .hof-status, .analytics-pill) { background: var(--surface-2); }
+
+body :is(.btn, .analytics-btn, .season-btn, .hof-btn, .data-action, .file-picker span,
+  .tab-btn, .analytics-tab, .catalog-tab, .catalog-actions button, .dialog-close,
+  .semana-selector select, .filtros-bar select, .catalog-toolbar select, .form-select,
+  .form-input, .kg-select-search, .kg-ranking-search, .hof-form-grid select) {
+  min-height: var(--tap-size);
+  font-family: var(--font-body);
+  font-size: var(--text-sm);
+  font-weight: 750;
+}
+body :is(.btn, .analytics-btn, .season-btn, .hof-btn, .data-action, .file-picker span) {
+  border-radius: var(--r-full);
+  background: var(--surface-2);
+  border-color: var(--line);
+  color: var(--text);
+}
+body :is(.btn-primary, .btn-cyan, .btn-category, .season-btn.primary, .hof-btn.primary, .data-action.primary) {
+  background: var(--action);
+  color: var(--action-text);
+  border-color: transparent;
+  box-shadow: 0 3px 0 var(--lip);
+}
+body :is(.btn-primary, .btn-cyan, .btn-category, .season-btn.primary, .hof-btn.primary, .data-action.primary):hover:not(:disabled),
+.ranking-register:hover {
+  background: var(--action-hover);
+  color: var(--action-text);
+  box-shadow: 0 3px 0 var(--lip);
+}
+body :is(.btn-primary, .btn-cyan, .btn-category, .season-btn.primary, .hof-btn.primary, .data-action.primary):active:not(:disabled),
+.ranking-register:active {
+  background: var(--action-press);
+  transform: translateY(2px);
+  box-shadow: 0 1px 0 var(--lip);
+}
+body :is(.form-card.p2-card button[type="submit"], #btn-guardar-perfiles, #btn-exportar) {
+  background: var(--surface-2);
+  color: var(--text);
+  border-color: var(--line-control);
+  box-shadow: none;
+}
+body :is(.tab-btn, .analytics-tab, .catalog-tab):is(.active, :hover) {
+  background: var(--surface-2);
+  color: var(--text);
+  border-color: var(--line-control);
+}
+body :is(.tab-btn, .analytics-tab, .catalog-tab).active { box-shadow: inset 0 -2px var(--focus); }
+body :is(.dialog-close, .catalog-actions button, .kg-undo-toast button) { min-width: var(--tap-size); }
+body :is(.catalog-toast, .season-toast, .hof-toast, .toast, .data-message).success { color: var(--signal-positive); }
+body :is(.catalog-toast, .season-toast, .hof-toast, .toast, .data-message).error { color: var(--signal-negative); }
+body :is(.filtros-bar, .catalog-toolbar, .semana-selector) { flex-wrap: wrap; }
+body :is(.form-row, .profile-input-row, .catalog-search-wrap, .image-editor) > * { min-width: 0; }
+body :is(.kg-rank-meta, .rank-persona-scores, .hof-award, .hof-status, .data-kicker, .season-pill) { font-size: var(--text-xs); }
+:root body :focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+
+@media (max-width: 900px) {
+  .navbar { height: 60px; }
+  .nav-shell { gap: var(--space-2); }
+  .appearance-control { margin-left: auto; }
+  .nav-menu-toggle { margin-left: 0; }
+  .nav-panel { padding-bottom: var(--space-8); }
+}
+
+@media (max-width: 639px) {
+  body { --page-gutter: var(--space-4); }
+  .page-wrapper { padding-top: var(--space-6); padding-bottom: calc(var(--dock-height) + var(--space-12) + env(safe-area-inset-bottom)); }
+  .nav-shell { padding-inline: var(--page-gutter); }
+  .nav-logo { font-size: 1.12rem; }
+  .nav-logo img { width: 1.75rem; height: 1.75rem; }
+  .appearance-control svg { display: none; }
+  .appearance-control select { padding-inline: var(--space-2); max-width: 6.25rem; }
+  body .navbar .kg-season-chip { min-width: var(--tap-size); min-height: var(--tap-size); }
+  .mobile-dock {
+    position: fixed;
+    z-index: 2;
+    inset: auto var(--space-3) calc(var(--space-3) + env(safe-area-inset-bottom));
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: var(--space-2);
+    padding: var(--space-2);
+    min-height: var(--dock-height);
+    background: var(--surface-1);
+    border: 1px solid var(--line-control);
+    border-radius: var(--r-lg);
+    box-shadow: var(--shadow-2);
+  }
+  body.nav-open .mobile-dock { display: none; }
+  .mobile-dock a {
+    display: grid;
+    justify-items: center;
+    align-content: center;
+    gap: var(--space-1);
+    min-height: var(--tap-size);
+    border-radius: var(--r-md);
+    color: var(--text-muted);
+    font-size: var(--text-xs);
+    line-height: 1.1;
+    font-weight: 800;
+    text-decoration: none;
+  }
+  .mobile-dock a[aria-current="page"] { color: var(--text); background: var(--surface-2); box-shadow: inset 0 -2px var(--focus); }
+  body .ranking-intro { grid-template-columns: minmax(0, 1fr) auto; gap: var(--space-2); padding: var(--space-4); }
+  body .ranking-intro h1 { font-size: var(--heading-size); }
+  .ranking-sticker { align-self: start; margin: var(--space-3) 0 0; }
+  .ranking-sticker svg { right: calc(-1 * var(--space-2)); }
+  body .stats-bar { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  body .stat-chip:first-child { grid-column: 1 / -1; }
+  body :is(.catalog-dialog, .season-dialog) {
+    width: 100%;
+    max-width: none;
+    margin: auto 0 0;
+    border-radius: var(--r-xl) var(--r-xl) 0 0;
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+  body :is(.catalog-dialog, .season-dialog)[open]::before {
+    content: "";
+    display: block;
+    width: var(--space-10);
+    height: var(--space-1);
+    margin: var(--space-2) auto 0;
+    border-radius: var(--r-full);
+    background: var(--line-control);
+  }
+  body :is(.toast, .catalog-toast, .season-toast, .hof-toast, .data-message, .kg-undo-toast, .sync-notice) {
+    bottom: calc(var(--dock-height) + var(--space-6) + env(safe-area-inset-bottom));
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+body :is(.form-card-title .person-icon, .semana-chip) {
+  background: var(--surface-2);
+  color: var(--text);
+  font-family: var(--font-body);
+}
+body .form-card-title .person-icon { border-radius: var(--r-squircle); }
+body .p1-card .person-icon { color: var(--signal-a); background: var(--song-tint); }
+body .p2-card .person-icon { color: var(--signal-d); background: var(--artist-tint); }
+body .rank-card.kg-top-1 .rank-pos {
+  background: var(--album-tint);
+  border-radius: var(--r-md);
+  color: var(--signal-c);
+}
+body .rank-card:hover .rank-img-wrap img { transform: scale(1.025); }
+body .catalog-thumb .ph,
+body .rank-img-placeholder,
+body .str-img-placeholder {
+  background: var(--surface-3);
+  color: var(--text);
+  font-weight: 800;
+}
+body .filtros-bar :is(label, select),
+body .semana-selector label { font-family: var(--font-body); }
+body .str-del-btn {
+  width: var(--tap-size);
+  height: var(--tap-size);
+  color: var(--signal-negative);
+  background: var(--surface-2);
+}
+body .str-del-btn:hover { background: var(--surface-3); color: var(--signal-negative); }
+body .file-picker input {
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+body .file-picker:focus-within span {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+
+@media (max-width: 639px) {
+  .nav-shell { padding-inline: var(--space-3); }
+  body .navbar .kg-season-chip { margin-left: 0; }
+  .appearance-control select { max-width: none; }
+  body .ranking-intro { margin-bottom: var(--space-4); }
+  body .stats-bar { gap: var(--space-2); }
+  body .stat-chip { padding: var(--space-2) var(--space-3); }
+  body .stat-chip:first-child {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: var(--space-3);
+  }
+  body .stat-chip .stat-num { font-size: var(--section-size); }
+  body .form-container { grid-template-columns: minmax(0, 1fr); gap: var(--space-4); }
+  body .form-card { min-width: 0; padding: var(--space-5); }
+  body .form-row { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-2); }
+  body :is(.form-select, .form-input) { max-width: 100%; min-width: 0; }
+  body .semana-selector select { width: 100%; }
+  body .semana-tabla-header { display: none; }
+  body .semana-tabla-row {
+    grid-template-columns: 2.5rem minmax(0, 1fr) auto;
+    grid-template-areas: "cover title points" "position participant plays";
+    gap: var(--space-2);
+    padding: var(--space-3);
+  }
+  body .str-img { grid-area: cover; }
+  body .str-info { grid-area: title; min-width: 0; overflow-wrap: anywhere; }
+  body .str-pos { grid-area: position; font-size: var(--text-xs); }
+  body .str-persona { grid-area: participant; }
+  body .str-rep { grid-area: plays; text-align: right; }
+  body .str-pts { grid-area: points; }
+  body .resumen-personas { gap: var(--space-2); }
+  body .resumen-persona-card { flex: 1 1 0; min-width: 0; padding: var(--space-3); }
+  body .filtros-bar { padding: var(--space-3); gap: var(--space-2); }
+  body .filtros-bar select { min-width: 0; max-width: 100%; }
+}
+
+@media (max-width: 359px) {
+  .nav-logo { gap: var(--space-1); font-size: var(--text-base); }
+  .nav-logo img { width: 1.5rem; height: 1.5rem; }
+  .nav-shell { gap: var(--space-1); }
+  .appearance-control select { font-size: var(--text-xs); padding-inline: var(--space-1); }
+  body .ranking-intro h1 { font-size: 1.85rem; }
+  body .form-card { padding: var(--space-4); }
+}
+
+body .stat-chip .stat-label { text-transform: none; letter-spacing: 0; }
+body .form-card-title h2 { font-weight: 600; }
+body :is(.data-card h2, .catalog-main h3, .season-card h3, .hof-card h3) { font-weight: 600; }
+body :is(.form-label, .semana-selector label) { font-size: var(--text-sm); color: var(--text); }
+body :is(.form-input, .form-select, .catalog-toolbar select, .profile-input-row input) {
+  min-height: var(--tap-size);
+  border-radius: var(--r-md);
+}
+body :is(.filtros-bar label, .stat-label, .form-label) { text-transform: none; letter-spacing: 0; }
+body :is(.str-info, .rank-info, .catalog-main, .analytics-item h3, .season-card h3, .hof-card h3) {
+  overflow-wrap: anywhere;
+}
+body .duel-bar {
+  min-height: 10px;
+  background: radial-gradient(circle, var(--signal-d) 1px, transparent 1.5px) 0 0 / 6px 6px, var(--surface-3);
+}
+
+body .rank-persona-scores .ps.p1 { background: var(--song-tint); color: var(--signal-a); }
+body .rank-persona-scores .ps.p2 { background: var(--artist-tint); color: var(--signal-d); }
+body .rank-total small { font-size: var(--text-xs); }
+
+@media (max-width: 639px) {
+  body .rank-card {
+    display: grid;
+    grid-template-columns: 1.5rem 2.75rem minmax(0, 1fr) auto;
+    gap: var(--space-2);
+    min-height: 5rem;
+    padding: var(--space-3);
+  }
+  body .rank-pos { min-width: 0; font-size: var(--text-sm); padding-block: var(--space-1); }
+  body .rank-img-wrap { width: 2.75rem; height: 2.75rem; }
+  body .rank-info .song-name { white-space: normal; line-height: 1.2; }
+  body .rank-total { font-size: 1.18rem; white-space: nowrap; }
+  body .rank-persona-scores { display: grid; gap: var(--space-1); }
+  body .rank-persona-scores .ps { padding-inline: var(--space-1); font-size: var(--text-xs); white-space: nowrap; }
+  body :is(.catalog-dialog, .season-dialog) .dialog-actions { flex-direction: column-reverse; }
+}

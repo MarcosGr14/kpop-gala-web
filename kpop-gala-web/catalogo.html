@@ -2,9 +2,10 @@
 <html lang="es">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>BloomRank · Catálogo</title>
-  <meta name="theme-color" content="#0b0b0f">
+  <meta name="theme-color" content="#1A1220">
+  <script src="js/theme.js"></script>
   <meta name="application-name" content="BloomRank">
   <meta name="apple-mobile-web-app-title" content="BloomRank">
   <link rel="icon" type="image/png" sizes="64x64" href="assets/favicon.png">
@@ -20,6 +21,15 @@
 <nav class="navbar" aria-label="Navegación principal">
   <div class="nav-shell">
     <a href="index.html" class="nav-logo" aria-label="BloomRank · Inicio"><img src="assets/bloomrank/logo.png" alt="" width="30" height="30"><strong>BloomRank</strong></a>
+    <div class="appearance-control">
+      <label class="sr-only" for="appearance">Tema visual</label>
+      <svg class="ui-icon" aria-hidden="true"><use href="assets/bloomrank/interface.svg#appearance"></use></svg>
+      <select id="appearance">
+        <option value="auto">Automático</option>
+        <option value="light">Claro</option>
+        <option value="dark">Oscuro</option>
+      </select>
+    </div>
     <button class="nav-menu-toggle" type="button" aria-expanded="false" aria-controls="primary-navigation">
       <span class="sr-only">Abrir menú</span><span class="nav-menu-icon" aria-hidden="true"></span>
     </button>
@@ -41,11 +51,17 @@
       </ul>
     </div>
   </div>
+  <div class="mobile-dock">
+    <a href="index.html"><svg class="ui-icon" aria-hidden="true"><use href="assets/bloomrank/interface.svg#ranking"></use></svg><span>Inicio</span></a>
+    <a href="registro.html"><svg class="ui-icon" aria-hidden="true"><use href="assets/bloomrank/interface.svg#register"></use></svg><span>Registrar</span></a>
+    <a href="semanas.html"><svg class="ui-icon" aria-hidden="true"><use href="assets/bloomrank/interface.svg#weeks"></use></svg><span>Semanas</span></a>
+    <a href="analytics.html"><svg class="ui-icon" aria-hidden="true"><use href="assets/bloomrank/interface.svg#analytics"></use></svg><span>Analytics</span></a>
+  </div>
 </nav>
 
 <main class="page-wrapper catalog-page">
   <div class="page-header fade-up">
-    <div class="emoji-badge">📚 GESTOR DE CATÁLOGO</div>
+    <div class="emoji-badge">GESTOR DE CATÁLOGO</div>
     <h1>Tu biblioteca de BloomRank</h1>
     <p>Añade, edita y archiva contenido sin volver a tocar <code>data.js</code>.</p>
   </div>
@@ -54,10 +70,10 @@
 
   <section class="catalog-panel card fade-up delay-2">
     <div class="catalog-tabs" id="catalog-tabs">
-      <button class="catalog-tab active" data-type="canciones">🎵 Canciones</button>
-      <button class="catalog-tab" data-type="artistas">⭐ Artistas</button>
-      <button class="catalog-tab" data-type="albumes">💿 Álbumes</button>
-      <button class="catalog-tab" data-type="bsides">🎧 B-Sides</button>
+      <button class="catalog-tab active" aria-pressed="true" data-type="canciones">Canciones</button>
+      <button class="catalog-tab" aria-pressed="false" data-type="artistas">Artistas</button>
+      <button class="catalog-tab" aria-pressed="false" data-type="albumes">Álbumes</button>
+      <button class="catalog-tab" aria-pressed="false" data-type="bsides">B-Sides</button>
     </div>
 
     <div class="catalog-toolbar">
@@ -77,7 +93,7 @@
   </section>
 </main>
 
-<dialog id="catalog-dialog" class="catalog-dialog">
+<dialog id="catalog-dialog" class="catalog-dialog" aria-labelledby="dialog-title">
   <form id="catalog-form" method="dialog">
     <div class="dialog-head">
       <div>

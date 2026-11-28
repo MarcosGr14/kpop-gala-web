@@ -1,6 +1,6 @@
 // Bump the version when any precached file changes.
 const CACHE_PREFIX = `bloomrank:${self.registration.scope}:`;
-const CACHE_NAME = `${CACHE_PREFIX}v3`;
+const CACHE_NAME = `${CACHE_PREFIX}v4`;
 const PRECACHE = [
   "./",
   "manifest.webmanifest",
@@ -36,6 +36,7 @@ const PRECACHE = [
   "js/sync-merge.js",
   "js/sync.js",
   "js/temporadas.js",
+  "js/theme.js",
   "assets/albumes/ALBUM2.jpg",
   "assets/albumes/ALDP.jpg",
   "assets/albumes/ANDTEAM.jpg",
@@ -129,6 +130,9 @@ const PRECACHE = [
   "assets/canciones/XDINARYHEROES.png",
   "assets/canciones/XG.jpg",
   "assets/favicon.png",
+  "assets/bloomrank/interface.svg",
+  "assets/fonts/fredoka.woff2",
+  "assets/fonts/nunito.woff2",
 ];
 const OFFLINE_URL = new URL("offline.html", self.registration.scope).href;
 const APP_URLS = new Set(PRECACHE.map(path => new URL(path, self.registration.scope).href));

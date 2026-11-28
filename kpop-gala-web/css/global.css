@@ -3,39 +3,81 @@
    Variables, reset, tipografía, navbar, utilidades compartidas
    ============================================================ */
 
-@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&display=swap');
+@font-face {
+  font-family: Fredoka;
+  src: url("../assets/fonts/fredoka.woff2") format("woff2");
+  font-weight: 500 700;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: Nunito;
+  src: url("../assets/fonts/nunito.woff2") format("woff2");
+  font-weight: 400 900;
+  font-display: swap;
+}
 
 /* ── Variables ───────────────────────────────────────────────── */
 :root {
   color-scheme: dark;
-  --bg: #0b0b0f;
-  --surface: #141419;
-  --elevated: #1c1c23;
-  --surface-hover: #24242e;
-  --text: #f5f5f7;
-  --text-soft: #c1c1ce;
-  --text-muted: #8d8d98;
-  --border: rgba(255, 255, 255, .10);
-  --border-strong: rgba(255, 255, 255, .18);
-  --on-accent: #0b0b0f;
-  --overlay: rgba(0, 0, 0, .68);
+  --bg: #1A1220;
+  --surface-1: #231829;
+  --surface-2: #2D2035;
+  --surface-3: #382942;
+  --line: #3A2B45;
+  --text: #FFF1F6;
+  --text-muted: #C4A9BA;
+  --ink: #1A1220;
+  --action: #FF9CCB;
+  --action-text: #1A1220;
+  --action-hover: #FFB3D8;
+  --action-press: #F084B8;
+  --lip: #C9648F;
+  --focus: #FF9CCB;
+  --sticker: #FFF1F6;
+  --scrim: rgba(14,8,18,.64);
+  --success: #7EE8B5;
+  --warning: #FFC857;
+  --danger: #FF7A93;
+  --info: #A6B8FF;
+  --accent-a: #B9A6FF;
+  --accent-b: #7FE8C4;
+  --accent-c: #FFE08A;
+  --accent-d: #8CCBFF;
+  --signal-a: var(--accent-a);
+  --signal-b: var(--accent-b);
+  --signal-c: var(--accent-c);
+  --signal-d: var(--accent-d);
+  --signal-positive: var(--success);
+  --signal-negative: var(--danger);
+  --shadow-1: none;
+  --shadow-2: none;
+  --shadow-3: none;
+  --line-control: #806883;
 
-  /* Product roles. Participant colors stay independent of category colors. */
-  --accent-song: #f472b6;
-  --accent-artist: #22d3ee;
-  --accent-album: #a78bfa;
-  --accent-bside: #4ade80;
-  --accent-gala: #facc15;
-  --song-tint: rgba(244, 114, 182, .10);
-  --artist-tint: rgba(34, 211, 238, .10);
-  --album-tint: rgba(167, 139, 250, .10);
-  --bside-tint: rgba(74, 222, 128, .10);
-  --gala-tint: rgba(250, 204, 21, .08);
-  --success: #4ade80;
-  --danger: #fb7185;
-  --focus: #67e8f9;
-  --control-accent: var(--accent-song);
-  --control-tint: var(--song-tint);
+  --volt: #FF9CCB;
+  --surface: var(--surface-1);
+  --elevated: var(--surface-2);
+  --surface-hover: var(--surface-3);
+  --text-soft: var(--text-muted);
+  --border: var(--line);
+  --border-strong: var(--line-control);
+  --on-accent: var(--ink);
+  --overlay: var(--scrim);
+  --accent-song: var(--signal-a);
+  --accent-artist: var(--signal-d);
+  --accent-album: var(--signal-c);
+  --accent-bside: var(--signal-b);
+  --accent-gala: var(--signal-c);
+  --song-tint: color-mix(in srgb, var(--accent-a) 12%, var(--surface));
+  --artist-tint: color-mix(in srgb, var(--accent-d) 12%, var(--surface));
+  --album-tint: color-mix(in srgb, var(--accent-c) 12%, var(--surface));
+  --bside-tint: color-mix(in srgb, var(--accent-b) 12%, var(--surface));
+  --gala-tint: var(--album-tint);
+  --control-accent: var(--text);
+  --control-tint: var(--surface-2);
+  --pearl: conic-gradient(var(--volt), var(--accent-a), var(--accent-b), var(--accent-c), var(--volt));
+  --tap-size: 44px;
 
   /* Compatibility aliases: existing templates and APIs retain their names. */
   --bg2: var(--bg);
@@ -46,13 +88,13 @@
   --violeta: var(--accent-album);
   --verde: var(--accent-bside);
   --amarillo: var(--accent-gala);
-  --p1: var(--accent-song);
-  --p2: var(--accent-artist);
-  --rosa-glow: rgba(244, 114, 182, .14);
-  --cyan-glow: rgba(34, 211, 238, .12);
-  --violeta-glow: rgba(167, 139, 250, .14);
-  --verde-glow: rgba(74, 222, 128, .12);
-  --amarillo-glow: rgba(250, 204, 21, .12);
+  --p1: var(--signal-a);
+  --p2: var(--signal-d);
+  --rosa-glow: var(--song-tint);
+  --cyan-glow: var(--artist-tint);
+  --violeta-glow: var(--album-tint);
+  --verde-glow: var(--bside-tint);
+  --amarillo-glow: var(--gala-tint);
 
   --space-1: .25rem;
   --space-2: .5rem;
@@ -67,26 +109,116 @@
   --content-normal: 1200px;
   --content-wide: 1280px;
   --page-gutter: var(--space-6);
-  --radius-sm: 8px;
-  --radius-md: 12px;
-  --radius-lg: 16px;
-  --radius-xl: var(--radius-lg);
-  --radius-pill: 999px;
-  --shadow-sm: 0 2px 8px rgba(0, 0, 0, .16);
-  --shadow-md: 0 8px 24px rgba(0, 0, 0, .22);
-  --shadow-lg: 0 18px 48px rgba(0, 0, 0, .36);
-
-  --font-body: 'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
-  --font-display: var(--font-body);
-  --font-mono: ui-monospace, 'Cascadia Code', 'SFMono-Regular', Consolas, monospace;
+  --r-sm: 12px;
+  --r-md: 16px;
+  --r-lg: 24px;
+  --r-xl: 36px;
+  --r-full: 999px;
+  --r-squircle: 36%;
+  --radius-sm: var(--r-sm);
+  --radius-md: var(--r-md);
+  --radius-lg: var(--r-lg);
+  --radius-xl: var(--r-xl);
+  --radius-pill: var(--r-full);
+  --shadow-sm: var(--shadow-1);
+  --shadow-md: var(--shadow-2);
+  --shadow-lg: var(--shadow-3);
+  --font-body: "Nunito", system-ui, sans-serif;
+  --font-display: "Fredoka", "Trebuchet MS", system-ui, sans-serif;
+  --font-mono: var(--font-body);
   --text-xs: .75rem;
   --text-sm: .875rem;
   --text-base: 1rem;
   --text-title: clamp(2rem, 5vw, 3.2rem);
-  --duration-fast: 150ms;
+  --dur-1: 120ms;
+  --dur-2: 220ms;
+  --dur-3: 340ms;
+  --dur-4: 600ms;
+  --dur-5: 900ms;
+  --duration-fast: var(--dur-1);
   --duration-base: 220ms;
   --ease: cubic-bezier(.2, .7, .2, 1);
-  --ease-out: cubic-bezier(.16, 1, .3, 1);
+  --ease-out: cubic-bezier(.2, .8, .2, 1);
+  --ease-in-out: cubic-bezier(.65, 0, .35, 1);
+  --ease-spring: cubic-bezier(.34, 1.56, .64, 1);
+}
+
+:root[data-theme="light"] {
+  color-scheme: light;
+  --bg: #FFF5F8;
+  --surface-1: #FFFFFF;
+  --surface-2: #FFE9F1;
+  --surface-3: #FBD9E7;
+  --line: #F3CCDD;
+  --text: #2A1630;
+  --text-muted: #7A5C70;
+  --ink: #2A1630;
+  --action: #2A1630;
+  --action-text: #FFFFFF;
+  --action-hover: #3F2347;
+  --action-press: #1A0D1F;
+  --lip: #12081A;
+  --focus: #2A1630;
+  --sticker: #FFFFFF;
+  --scrim: rgba(42,22,48,.42);
+  --success: #1E9E6A;
+  --warning: #B97800;
+  --danger: #D6335C;
+  --info: #6A5BE0;
+  --accent-a: #8B6CF0;
+  --accent-b: #19A67B;
+  --accent-c: #C27F00;
+  --accent-d: #3D97E0;
+  --signal-a: #5A3A98;
+  --signal-b: #175F4C;
+  --signal-c: #754B0F;
+  --signal-d: #215C86;
+  --signal-positive: #176044;
+  --signal-negative: #9C244B;
+  --shadow-1: 0 1px 2px rgba(90,40,90,.06);
+  --shadow-2: 0 10px 28px rgba(90,40,90,.10);
+  --shadow-3: 0 24px 56px rgba(90,40,90,.18);
+  --line-control: #A57D95;
+}
+
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme]) {
+    color-scheme: light;
+    --bg: #FFF5F8;
+    --surface-1: #FFFFFF;
+    --surface-2: #FFE9F1;
+    --surface-3: #FBD9E7;
+    --line: #F3CCDD;
+    --text: #2A1630;
+    --text-muted: #7A5C70;
+    --ink: #2A1630;
+    --action: #2A1630;
+    --action-text: #FFFFFF;
+    --action-hover: #3F2347;
+    --action-press: #1A0D1F;
+    --lip: #12081A;
+    --focus: #2A1630;
+    --sticker: #FFFFFF;
+    --scrim: rgba(42,22,48,.42);
+    --success: #1E9E6A;
+    --warning: #B97800;
+    --danger: #D6335C;
+    --info: #6A5BE0;
+    --accent-a: #8B6CF0;
+    --accent-b: #19A67B;
+    --accent-c: #C27F00;
+    --accent-d: #3D97E0;
+    --signal-a: #5A3A98;
+    --signal-b: #175F4C;
+    --signal-c: #754B0F;
+    --signal-d: #215C86;
+    --signal-positive: #176044;
+    --signal-negative: #9C244B;
+    --shadow-1: 0 1px 2px rgba(90,40,90,.06);
+    --shadow-2: 0 10px 28px rgba(90,40,90,.10);
+    --shadow-3: 0 24px 56px rgba(90,40,90,.18);
+    --line-control: #A57D95;
+  }
 }
 
 /* ── Reset ───────────────────────────────────────────────────── */
@@ -105,19 +237,6 @@ a { text-decoration: none; color: inherit; }
 button { cursor: pointer; border: none; font-family: var(--font-body); }
 input, select, textarea { font-family: var(--font-body); }
 
-/* ── Fondo decorativo ────────────────────────────────────────── */
-body::before {
-  content: '';
-  position: fixed;
-  inset: 0;
-  background:
-    radial-gradient(ellipse 600px 400px at 10% 20%, var(--rosa-glow) 0%, transparent 70%),
-    radial-gradient(ellipse 500px 350px at 90% 80%, var(--cyan-glow) 0%, transparent 70%),
-    radial-gradient(ellipse 400px 300px at 50% 50%, var(--album-tint) 0%, transparent 70%);
-  opacity: .35;
-  pointer-events: none;
-  z-index: 0;
-}
 
 /* ── App shell / navegación global ───────────────────────────── */
 .sr-only {

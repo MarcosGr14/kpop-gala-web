@@ -142,15 +142,15 @@ function renderTabla(entradas) {
       <div class="semana-tabla-row">
         <span class="str-pos">${formatoPosiciones(r)}</span>
         <div class="str-img">
-          <img src="${escaparHTML(srcImagenItem(cancion))}"${atributoImagenItem(cancion)} alt="${escaparHTML(cancion.nombre)}" onerror="this.style.display='none';this.nextElementSibling.style.display='flex';">
-          <div class="str-img-placeholder" style="display:none;">🎵</div>
+          <img width="40" height="40" loading="lazy" decoding="async" src="${escaparHTML(srcImagenItem(cancion))}"${atributoImagenItem(cancion)} alt="${escaparHTML(cancion.nombre)}" onerror="this.style.display='none';this.nextElementSibling.style.display='flex';">
+          <div class="str-img-placeholder" style="display:none;">${escaparHTML(inicialesPortada(cancion.nombre))}</div>
         </div>
         <div class="str-info">
           <div class="str-name">${escaparHTML(cancion.nombre)}</div>
           <div class="str-artist">${escaparHTML(cancion.artista)}</div>
         </div>
         <div class="str-persona"><span class="${isPid2 ? "badge-p2" : "badge-p1"}">${isPid2 ? "P2" : "P1"}</span></div>
-        <span class="str-rep">▶ ${Number(r.reproducciones) || 0}x</span>
+        <span class="str-rep">${Number(r.reproducciones) || 0} reps.</span>
         <span class="str-pts ${isPid2 ? "p2" : ""}">
           +${puntos}
           ${temporadaEstaCerrada() ? "" : htmlBotonAccion("eliminar", r.id, "str-del-btn", "✕", "Eliminar registro")}

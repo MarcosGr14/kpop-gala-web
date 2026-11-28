@@ -75,14 +75,12 @@ function crearRankCard({
   subtitulo,
   img,
   imagenId = null,
-  placeholder,
   metrica,
   barStyle = "",
   detalleHref = null,
 }) {
   const tienePuntos = puntos > 0;
   const topClass = tienePuntos && pos <= 3 ? `pos-${pos} kg-top-${pos}` : "";
-  const medal = tienePuntos && pos === 1 ? "🥇" : tienePuntos && pos === 2 ? "🥈" : tienePuntos && pos === 3 ? "🥉" : pos;
   const card = document.createElement("div");
   card.className = `rank-card ${topClass} fade-up`;
   card.dataset.rankPosition = String(pos);
@@ -98,10 +96,10 @@ function crearRankCard({
     });
   }
   card.innerHTML = `
-    <div class="rank-pos">${medal}</div>
+    <div class="rank-pos">${pos}</div>
     <div class="rank-img-wrap">
-      <img src="${imagenId ? KG_PIXEL_TRANSPARENTE : escaparHTML(img || KG_PIXEL_TRANSPARENTE)}"${imagenId ? ` data-kg-imagen-id="${escaparHTML(imagenId)}"` : ""} alt="${escaparHTML(nombre)}" onerror="this.style.display='none';this.nextElementSibling.style.display='flex';">
-      <div class="rank-img-placeholder" style="display:none;${placeholder.style || ""}">${placeholder.icon}</div>
+      <img width="64" height="64" loading="lazy" decoding="async" src="${imagenId ? KG_PIXEL_TRANSPARENTE : escaparHTML(img || KG_PIXEL_TRANSPARENTE)}"${imagenId ? ` data-kg-imagen-id="${escaparHTML(imagenId)}"` : ""} alt="${escaparHTML(nombre)}" onerror="this.style.display='none';this.nextElementSibling.style.display='flex';">
+      <div class="rank-img-placeholder" style="display:none;">${escaparHTML(inicialesPortada(nombre))}</div>
     </div>
     <div class="rank-info">
       <div class="song-name">${escaparHTML(nombre)}</div>
@@ -145,7 +143,6 @@ function renderRanking(filtro) {
       subtitulo: item.cancion.artista,
       img: item.cancion.img,
       imagenId: item.cancion.imagenId,
-      placeholder: { icon: "🎵" },
       metrica: metricas.get(String(item.cancion.id)),
       barStyle: `width:${pct}%`,
       detalleHref: `analytics.html?tipo=canciones&id=${encodeURIComponent(item.cancion.id)}&season=${encodeURIComponent(obtenerTemporadaActivaId())}`,
@@ -162,8 +159,7 @@ function configurarTabs() {
   const tabs = document.querySelectorAll(".tabs:not(#tabs-artistas):not(#tabs-albumes):not(#tabs-bsides) .tab-btn");
   tabs.forEach(tab => tab.addEventListener("click", () => {
     if (!tab.dataset.filtro) return;
-    tabs.forEach(t => t.classList.remove("active"));
-    tab.classList.add("active");
+    marcarFiltroActivo(tabs, tab);
     renderRanking(tab.dataset.filtro);
   }));
 }
@@ -193,7 +189,6 @@ function renderRankingArtistas(categoria) {
       subtitulo: item.artista.categoria.replaceAll("_", " ").toUpperCase(),
       img: item.artista.img,
       imagenId: item.artista.imagenId,
-      placeholder: { icon: "🎤", style: "background:linear-gradient(135deg,var(--artist-tint),var(--cyan-glow));" },
       metrica: metricas.get(String(item.artista.id)),
       barStyle: `width:${pct}%;background:linear-gradient(90deg,var(--accent-artist),var(--cyan))`,
       detalleHref: `analytics.html?tipo=artistas&id=${encodeURIComponent(item.artista.id)}&season=${encodeURIComponent(obtenerTemporadaActivaId())}`,
@@ -209,8 +204,7 @@ function renderRankingArtistas(categoria) {
 function configurarTabsArtistas() {
   const tabs = document.querySelectorAll("#tabs-artistas .tab-btn");
   tabs.forEach(tab => tab.addEventListener("click", () => {
-    tabs.forEach(t => t.classList.remove("active"));
-    tab.classList.add("active");
+    marcarFiltroActivo(tabs, tab);
     renderRankingArtistas(tab.dataset.cat);
   }));
 }
@@ -240,7 +234,6 @@ function renderRankingAlbumes(filtro) {
       subtitulo: item.album.artista,
       img: item.album.img,
       imagenId: item.album.imagenId,
-      placeholder: { icon: "💿", style: "background:linear-gradient(135deg,var(--violeta-glow),var(--rosa-glow));" },
       metrica: metricas.get(String(item.album.id)),
       barStyle: `width:${pct}%;background:linear-gradient(90deg,var(--violeta),var(--rosa))`,
       detalleHref: `analytics.html?tipo=albumes&id=${encodeURIComponent(item.album.id)}&season=${encodeURIComponent(obtenerTemporadaActivaId())}`,
@@ -257,8 +250,7 @@ function configurarTabsAlbumes() {
   const tabs = document.querySelectorAll("#tabs-albumes .tab-btn");
   tabs.forEach(tab => tab.addEventListener("click", () => {
     if (!tab.dataset.filtro) return;
-    tabs.forEach(t => t.classList.remove("active"));
-    tab.classList.add("active");
+    marcarFiltroActivo(tabs, tab);
     renderRankingAlbumes(tab.dataset.filtro);
   }));
 }
@@ -288,7 +280,6 @@ function renderRankingBsides(filtro) {
       subtitulo: item.bside.artista,
       img: item.bside.img,
       imagenId: item.bside.imagenId,
-      placeholder: { icon: "🎧", style: "background:linear-gradient(135deg,var(--verde-glow),#10b981);" },
       metrica: metricas.get(String(item.bside.id)),
       barStyle: `width:${pct}%;background:linear-gradient(90deg,#10b981,#34d399)`,
       detalleHref: `analytics.html?tipo=bsides&id=${encodeURIComponent(item.bside.id)}&season=${encodeURIComponent(obtenerTemporadaActivaId())}`,
@@ -305,8 +296,7 @@ function configurarTabsBsides() {
   const tabs = document.querySelectorAll("#tabs-bsides .tab-btn");
   tabs.forEach(tab => tab.addEventListener("click", () => {
     if (!tab.dataset.filtro) return;
-    tabs.forEach(t => t.classList.remove("active"));
-    tab.classList.add("active");
+    marcarFiltroActivo(tabs, tab);
     renderRankingBsides(tab.dataset.filtro);
   }));
 }

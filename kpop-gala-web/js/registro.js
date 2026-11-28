@@ -186,7 +186,7 @@ function guardarEntrada(pid) {
     if (!guardarConFeedback(guardarRegistros, registros, mostrarToast)) return;
     mostrarToast("✨ Canción actualizada", "success");
     editandoCancionId = null; personaEditando = null;
-    document.querySelector(`#form-${pid} button[type="submit"]`).innerHTML = "✨ Guardar entrada";
+    document.querySelector(`#form-${pid} button[type="submit"]`).innerHTML = "Guardar entrada";
   } else {
     const error = chequearDups(null); if (error) return mostrarToast(error, "error");
     registros.push({ id: `c_${generarIdRegistro()}`, seasonId: temporadaId, semanaId, personaId: pid, cancionId, posSpotify: pS, posInstafest: pI, reproducciones: rep, puntaje: calcularPuntajeEntrada(pS, pI, rep), timestamp: Date.now() });
@@ -224,7 +224,7 @@ function guardarEntradaAlbum(pid) {
     if (!guardarConFeedback(guardarRegistrosAlbumes, registros, mostrarToast)) return;
     mostrarToast("💿 Álbum actualizado", "success");
     editandoAlbumId = null; personaEditandoAlbum = null;
-    document.querySelector(`#form-album-${pid} button[type="submit"]`).innerHTML = "💿 Guardar Álbum";
+    document.querySelector(`#form-album-${pid} button[type="submit"]`).innerHTML = "Guardar Álbum";
   } else {
     const error = chequearDups(null); if (error) return mostrarToast(error, "error");
     registros.push({ id: `a_${generarIdRegistro()}`, seasonId: temporadaId, semanaId, personaId: pid, albumId, posSpotify: pS, posInstafest: pI, reproducciones: rep, puntaje: calcularPuntajeEntrada(pS, pI, rep), timestamp: Date.now() });
@@ -258,7 +258,7 @@ function guardarEntradaArtista(pid) {
     if (!guardarConFeedback(guardarRegistrosArtistas, registros, mostrarToast)) return;
     mostrarToast("⭐ Artista actualizado", "success");
     editandoArtistaId = null; personaEditandoArtista = null;
-    document.querySelector(`#form-artista-${pid} button[type="submit"]`).innerHTML = "⭐ Guardar Artista";
+    document.querySelector(`#form-artista-${pid} button[type="submit"]`).innerHTML = "Guardar Artista";
   } else {
     const error = chequearDups(null); if (error) return mostrarToast(error, "error");
     registros.push({ id: `art_${generarIdRegistro()}`, seasonId: temporadaId, semanaId, personaId: pid, artistaId, posSpotify: pS, posInstafest: pI, reproducciones: rep, puntaje: calcularPuntajeEntrada(pS, pI, rep), timestamp: Date.now() });
@@ -292,7 +292,7 @@ function guardarEntradaBside(pid) {
     if (!guardarConFeedback(guardarRegistrosBsides, registros, mostrarToast)) return;
     mostrarToast("🎧 B-Side actualizado", "success");
     editandoBsideId = null; personaEditandoBside = null;
-    document.querySelector(`#form-bside-${pid} button[type="submit"]`).innerHTML = "🎧 Guardar B-Side";
+    document.querySelector(`#form-bside-${pid} button[type="submit"]`).innerHTML = "Guardar B-Side";
   } else {
     const error = chequearDups(null); if (error) return mostrarToast(error, "error");
     registros.push({ id: `bs_${generarIdRegistro()}`, seasonId: temporadaId, semanaId, personaId: pid, bsideId, posSpotify: pS, posInstafest: pI, reproducciones: rep, puntaje: calcularPuntajeEntrada(pS, pI, rep), timestamp: Date.now() });
@@ -355,7 +355,7 @@ function cargarEdicion(id) {
   mostrarBotonCancelarEdicion(`form-${r.personaId}`, () => {
     editandoCancionId = null; personaEditando = null;
     document.getElementById(`form-${r.personaId}`).reset();
-    document.querySelector(`#form-${r.personaId} button[type="submit"]`).innerHTML = "✨ Guardar entrada";
+    document.querySelector(`#form-${r.personaId} button[type="submit"]`).innerHTML = "Guardar entrada";
     actualizarPreview(r.personaId);
   });
   window.scrollTo({ top: 0, behavior: "smooth" });
@@ -376,7 +376,7 @@ function cargarEdicionAlbum(id) {
   mostrarBotonCancelarEdicion(`form-album-${r.personaId}`, () => {
     editandoAlbumId = null; personaEditandoAlbum = null;
     document.getElementById(`form-album-${r.personaId}`).reset();
-    document.querySelector(`#form-album-${r.personaId} button[type="submit"]`).innerHTML = "💿 Guardar Álbum";
+    document.querySelector(`#form-album-${r.personaId} button[type="submit"]`).innerHTML = "Guardar Álbum";
     actualizarPreviewAlbum(r.personaId);
   });
   window.scrollTo({ top: 0, behavior: "smooth" });
@@ -402,7 +402,7 @@ function cargarEdicionArtista(id) {
   mostrarBotonCancelarEdicion(`form-artista-${personaEditandoArtista}`, () => {
     editandoArtistaId = null; personaEditandoArtista = null;
     document.getElementById(`form-artista-${personaEditandoArtista}`).reset();
-    document.querySelector(`#form-artista-${personaEditandoArtista} button[type="submit"]`).innerHTML = "⭐ Guardar Artista";
+    document.querySelector(`#form-artista-${personaEditandoArtista} button[type="submit"]`).innerHTML = "Guardar Artista";
     actualizarPreviewArtista(personaEditandoArtista);
   });
   window.scrollTo({ top: 0, behavior: "smooth" });
@@ -423,7 +423,7 @@ function cargarEdicionBside(id) {
   mostrarBotonCancelarEdicion(`form-bside-${r.personaId}`, () => {
     editandoBsideId = null; personaEditandoBside = null;
     document.getElementById(`form-bside-${r.personaId}`).reset();
-    document.querySelector(`#form-bside-${r.personaId} button[type="submit"]`).innerHTML = "🎧 Guardar B-Side";
+    document.querySelector(`#form-bside-${r.personaId} button[type="submit"]`).innerHTML = "Guardar B-Side";
     actualizarPreviewBside(r.personaId);
   });
   window.scrollTo({ top: 0, behavior: "smooth" });
@@ -589,9 +589,9 @@ function instalarBuscadorSelect(selectId, placeholder) {
 
 function configurarBusquedasRegistro() {
   ["p1", "p2"].forEach(pid => {
-    instalarBuscadorSelect(`cancion-${pid}`, "🔎 Buscar canción o artista...");
-    instalarBuscadorSelect(`album-${pid}`, "🔎 Buscar álbum o artista...");
-    instalarBuscadorSelect(`bside-${pid}`, "🔎 Buscar B-Side o artista...");
-    instalarBuscadorSelect(`artista-${pid}`, "🔎 Buscar artista...");
+    instalarBuscadorSelect(`cancion-${pid}`, "Buscar canción o artista...");
+    instalarBuscadorSelect(`album-${pid}`, "Buscar álbum o artista...");
+    instalarBuscadorSelect(`bside-${pid}`, "Buscar B-Side o artista...");
+    instalarBuscadorSelect(`artista-${pid}`, "Buscar artista...");
   });
 }

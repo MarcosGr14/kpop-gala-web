@@ -23,7 +23,7 @@ function configurarCatalogo() {
     const btn = e.target.closest("[data-type]");
     if (!btn) return;
     kgTipoActual = btn.dataset.type;
-    document.querySelectorAll(".catalog-tab").forEach(x => x.classList.toggle("active", x === btn));
+    marcarFiltroActivo(document.querySelectorAll(".catalog-tab"), btn);
     document.getElementById("catalog-search").value = "";
     renderCatalogo();
   });
@@ -90,8 +90,8 @@ function cardCatalogo(item) {
   const puedeEliminar = custom && registros === 0 && !itemEstaReferenciadoCatalogo(kgTipoActual, item.id);
   return `<article class="catalog-item ${item.archivado ? "archived" : ""}" data-id="${escaparHTML(item.id)}">
     <div class="catalog-thumb">
-      <img src="${escaparHTML(srcImagenItem(item))}"${atributoImagenItem(item)} alt="${escaparHTML(item.nombre)}" onerror="this.style.display='none';this.nextElementSibling.style.display='block';">
-      <span class="ph" style="display:${item.imagenId || item.img ? "none" : "block"}">${KG_TIPOS[kgTipoActual].ph}</span>
+      <img width="58" height="58" loading="lazy" decoding="async" src="${escaparHTML(srcImagenItem(item))}"${atributoImagenItem(item)} alt="${escaparHTML(item.nombre)}" onerror="this.style.display='none';this.nextElementSibling.style.display='block';">
+      <span class="ph" style="display:${item.imagenId || item.img ? "none" : "block"}">${escaparHTML(inicialesPortada(item.nombre))}</span>
     </div>
     <div class="catalog-main">
       <h3>${escaparHTML(item.nombre)}</h3>

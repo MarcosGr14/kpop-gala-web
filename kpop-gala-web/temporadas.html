@@ -2,9 +2,10 @@
 <html lang="es">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>BloomRank · Temporadas</title>
-  <meta name="theme-color" content="#0b0b0f">
+  <meta name="theme-color" content="#1A1220">
+  <script src="js/theme.js"></script>
   <meta name="application-name" content="BloomRank">
   <meta name="apple-mobile-web-app-title" content="BloomRank">
   <link rel="icon" type="image/png" sizes="64x64" href="assets/favicon.png">
@@ -19,6 +20,15 @@
 <nav class="navbar" aria-label="Navegación principal">
   <div class="nav-shell">
     <a href="index.html" class="nav-logo" aria-label="BloomRank · Inicio"><img src="assets/bloomrank/logo.png" alt="" width="30" height="30"><strong>BloomRank</strong></a>
+    <div class="appearance-control">
+      <label class="sr-only" for="appearance">Tema visual</label>
+      <svg class="ui-icon" aria-hidden="true"><use href="assets/bloomrank/interface.svg#appearance"></use></svg>
+      <select id="appearance">
+        <option value="auto">Automático</option>
+        <option value="light">Claro</option>
+        <option value="dark">Oscuro</option>
+      </select>
+    </div>
     <button class="nav-menu-toggle" type="button" aria-expanded="false" aria-controls="primary-navigation">
       <span class="sr-only">Abrir menú</span><span class="nav-menu-icon" aria-hidden="true"></span>
     </button>
@@ -40,12 +50,18 @@
       </ul>
     </div>
   </div>
+  <div class="mobile-dock">
+    <a href="index.html"><svg class="ui-icon" aria-hidden="true"><use href="assets/bloomrank/interface.svg#ranking"></use></svg><span>Inicio</span></a>
+    <a href="registro.html"><svg class="ui-icon" aria-hidden="true"><use href="assets/bloomrank/interface.svg#register"></use></svg><span>Registrar</span></a>
+    <a href="semanas.html"><svg class="ui-icon" aria-hidden="true"><use href="assets/bloomrank/interface.svg#weeks"></use></svg><span>Semanas</span></a>
+    <a href="analytics.html"><svg class="ui-icon" aria-hidden="true"><use href="assets/bloomrank/interface.svg#analytics"></use></svg><span>Analytics</span></a>
+  </div>
 </nav>
 
 <main class="page-wrapper seasons-page">
   <header class="season-page-head fade-up">
     <div>
-      <div class="emoji-badge">🗓️ BLOOMRANK</div>
+      <div class="emoji-badge">BloomRank</div>
       <h1>Temporadas</h1>
       <p>Separa cada edición de la gala sin mezclar rankings ni registros.</p>
     </div>
@@ -66,9 +82,9 @@
   </section>
 </main>
 
-<dialog id="season-dialog" class="season-dialog">
+<dialog id="season-dialog" class="season-dialog" aria-labelledby="season-dialog-title">
   <form id="season-form" method="dialog">
-    <div class="dialog-head"><div><small id="season-dialog-kicker">NUEVA EDICIÓN</small><h2 id="season-dialog-title">Crear temporada</h2></div><button type="button" id="season-dialog-close" class="dialog-close">✕</button></div>
+    <div class="dialog-head"><div><small id="season-dialog-kicker">NUEVA EDICIÓN</small><h2 id="season-dialog-title">Crear temporada</h2></div><button type="button" id="season-dialog-close" class="dialog-close" aria-label="Cerrar">✕</button></div>
     <input id="season-edit-id" type="hidden">
     <div class="season-form-grid">
       <label><span>Año</span><input id="season-year" type="number" min="2020" max="2100" required></label>

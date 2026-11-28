@@ -2,9 +2,10 @@
 <html lang="es">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>BloomRank · Registrar Semana</title>
-  <meta name="theme-color" content="#0b0b0f">
+  <meta name="theme-color" content="#1A1220">
+  <script src="js/theme.js"></script>
   <meta name="application-name" content="BloomRank">
   <meta name="apple-mobile-web-app-title" content="BloomRank">
   <link rel="icon" type="image/png" sizes="64x64" href="assets/favicon.png">
@@ -20,6 +21,15 @@
 <nav class="navbar" aria-label="Navegación principal">
   <div class="nav-shell">
     <a href="index.html" class="nav-logo" aria-label="BloomRank · Inicio"><img src="assets/bloomrank/logo.png" alt="" width="30" height="30"><strong>BloomRank</strong></a>
+    <div class="appearance-control">
+      <label class="sr-only" for="appearance">Tema visual</label>
+      <svg class="ui-icon" aria-hidden="true"><use href="assets/bloomrank/interface.svg#appearance"></use></svg>
+      <select id="appearance">
+        <option value="auto">Automático</option>
+        <option value="light">Claro</option>
+        <option value="dark">Oscuro</option>
+      </select>
+    </div>
     <button class="nav-menu-toggle" type="button" aria-expanded="false" aria-controls="primary-navigation">
       <span class="sr-only">Abrir menú</span><span class="nav-menu-icon" aria-hidden="true"></span>
     </button>
@@ -41,18 +51,24 @@
       </ul>
     </div>
   </div>
+  <div class="mobile-dock">
+    <a href="index.html"><svg class="ui-icon" aria-hidden="true"><use href="assets/bloomrank/interface.svg#ranking"></use></svg><span>Inicio</span></a>
+    <a href="registro.html" aria-current="page"><svg class="ui-icon" aria-hidden="true"><use href="assets/bloomrank/interface.svg#register"></use></svg><span>Registrar</span></a>
+    <a href="semanas.html"><svg class="ui-icon" aria-hidden="true"><use href="assets/bloomrank/interface.svg#weeks"></use></svg><span>Semanas</span></a>
+    <a href="analytics.html"><svg class="ui-icon" aria-hidden="true"><use href="assets/bloomrank/interface.svg#analytics"></use></svg><span>Analytics</span></a>
+  </div>
 </nav>
 
 <main class="page-wrapper">
 
   <div class="page-header fade-up">
-    <div class="emoji-badge">✍️ REGISTRO SEMANAL</div>
-    <h1>Añadir Canciones y Artistas</h1>
+    <div class="emoji-badge">Registro semanal</div>
+    <h1>Registrar semana</h1>
     <p>Registra tus puntuaciones semanales</p>
   </div>
 
   <div class="semana-selector card fade-up delay-1">
-    <label for="semana-global">📅 Semana activa:</label>
+    <label for="semana-global">Semana activa:</label>
     <select id="semana-global"></select>
     <span class="semana-chip" id="semana-chip">Cargando...</span>
   </div>
@@ -64,7 +80,7 @@
       <form id="form-p1">
         <div class="form-grid">
           <div class="form-group">
-            <label class="form-label" for="cancion-p1">🎵 Canción</label>
+            <label class="form-label" for="cancion-p1">Canción</label>
             <select id="cancion-p1" class="form-select" required>
               <option value="">Selecciona...</option>
             </select>
@@ -72,11 +88,11 @@
           
           <div class="form-row">
             <div class="form-group">
-              <label class="form-label" for="pos-spotify-p1">🟢 Pos. Spotify</label>
+              <label class="form-label" for="pos-spotify-p1">Pos. Spotify</label>
               <input type="number" id="pos-spotify-p1" class="form-input" min="0" max="15" value="0" required>
             </div>
             <div class="form-group">
-              <label class="form-label" for="pos-instafest-p1">🎪 Pos. Instafest</label>
+              <label class="form-label" for="pos-instafest-p1">Pos. Instafest</label>
               <input type="number" id="pos-instafest-p1" class="form-input" min="0" max="15" value="0" required>
             </div>
           </div>
@@ -93,7 +109,7 @@
             </div>
           </div>
 
-          <button type="submit" class="btn btn-primary">✨ Guardar entrada</button>
+          <button type="submit" class="btn btn-primary">Guardar entrada</button>
         </div>
       </form>
     </div>
@@ -104,7 +120,7 @@
       <form id="form-p2">
         <div class="form-grid">
           <div class="form-group">
-            <label class="form-label" for="cancion-p2">🎵 Canción</label>
+            <label class="form-label" for="cancion-p2">Canción</label>
             <select id="cancion-p2" class="form-select" required>
               <option value="">Selecciona...</option>
             </select>
@@ -112,11 +128,11 @@
           
           <div class="form-row">
             <div class="form-group">
-              <label class="form-label" for="pos-spotify-p2">🟢 Pos. Spotify</label>
+              <label class="form-label" for="pos-spotify-p2">Pos. Spotify</label>
               <input type="number" id="pos-spotify-p2" class="form-input" min="0" max="15" value="0" required>
             </div>
             <div class="form-group">
-              <label class="form-label" for="pos-instafest-p2">🎪 Pos. Instafest</label>
+              <label class="form-label" for="pos-instafest-p2">Pos. Instafest</label>
               <input type="number" id="pos-instafest-p2" class="form-input" min="0" max="15" value="0" required>
             </div>
           </div>
@@ -133,7 +149,7 @@
             </div>
           </div>
 
-          <button type="submit" class="btn btn-cyan">✨ Guardar entrada</button>
+          <button type="submit" class="btn btn-cyan">Guardar entrada</button>
         </div>
       </form>
     </div>
@@ -141,7 +157,7 @@
 
   <!-- ───── FORMULARIO B-SIDES ─────────────────────────────── -->
   <div class="page-header fade-up delay-2" style="margin-top: 3rem; margin-bottom: 1rem;">
-    <h2>🎧 Añadir B-Sides</h2>
+    <h2>Añadir B-Sides</h2>
     <p>Registra tus Lados B favoritos de la semana</p>
   </div>
   <div class="form-container fade-up delay-2">
@@ -155,16 +171,16 @@
       <form id="form-bside-p1">
         <div class="form-grid">
           <div class="form-group">
-            <label class="form-label" for="bside-p1">🎧 B-Side</label>
+            <label class="form-label" for="bside-p1">B-Side</label>
             <select id="bside-p1" class="form-select" required><option value="">Selecciona...</option></select>
           </div>
           <div class="form-row">
-            <div class="form-group"><label class="form-label" for="pos-spotify-bside-p1">🟢 Pos. Spotify</label><input type="number" id="pos-spotify-bside-p1" class="form-input" min="0" max="15" value="0" required></div>
-            <div class="form-group"><label class="form-label" for="pos-instafest-bside-p1">🎪 Pos. Instafest</label><input type="number" id="pos-instafest-bside-p1" class="form-input" min="0" max="15" value="0" required></div>
+            <div class="form-group"><label class="form-label" for="pos-spotify-bside-p1">Pos. Spotify</label><input type="number" id="pos-spotify-bside-p1" class="form-input" min="0" max="15" value="0" required></div>
+            <div class="form-group"><label class="form-label" for="pos-instafest-bside-p1">Pos. Instafest</label><input type="number" id="pos-instafest-bside-p1" class="form-input" min="0" max="15" value="0" required></div>
           </div>
           <div class="form-group"><label class="form-label" for="reproducciones-bside-p1">▶ Reproducciones</label><input type="number" id="reproducciones-bside-p1" class="form-input" min="0" max="9999" value="0"></div>
           <div class="pts-preview" style="margin: 0.5rem 0;"><div><div class="pts-val" id="pts-preview-bside-p1">0</div><div class="pts-label">puntos a sumar</div></div></div>
-          <button type="submit" class="btn btn-category btn-bside">🎧 Guardar B-Side</button>
+          <button type="submit" class="btn btn-category btn-bside">Guardar B-Side</button>
         </div>
       </form>
     </div>
@@ -178,16 +194,16 @@
       <form id="form-bside-p2">
         <div class="form-grid">
           <div class="form-group">
-            <label class="form-label" for="bside-p2">🎧 B-Side</label>
+            <label class="form-label" for="bside-p2">B-Side</label>
             <select id="bside-p2" class="form-select" required><option value="">Selecciona...</option></select>
           </div>
           <div class="form-row">
-            <div class="form-group"><label class="form-label" for="pos-spotify-bside-p2">🟢 Pos. Spotify</label><input type="number" id="pos-spotify-bside-p2" class="form-input" min="0" max="15" value="0" required></div>
-            <div class="form-group"><label class="form-label" for="pos-instafest-bside-p2">🎪 Pos. Instafest</label><input type="number" id="pos-instafest-bside-p2" class="form-input" min="0" max="15" value="0" required></div>
+            <div class="form-group"><label class="form-label" for="pos-spotify-bside-p2">Pos. Spotify</label><input type="number" id="pos-spotify-bside-p2" class="form-input" min="0" max="15" value="0" required></div>
+            <div class="form-group"><label class="form-label" for="pos-instafest-bside-p2">Pos. Instafest</label><input type="number" id="pos-instafest-bside-p2" class="form-input" min="0" max="15" value="0" required></div>
           </div>
           <div class="form-group"><label class="form-label" for="reproducciones-bside-p2">▶ Reproducciones</label><input type="number" id="reproducciones-bside-p2" class="form-input" min="0" max="9999" value="0"></div>
           <div class="pts-preview" style="margin: 0.5rem 0;"><div><div class="pts-val" id="pts-preview-bside-p2">0</div><div class="pts-label">puntos a sumar</div></div></div>
-          <button type="submit" class="btn btn-category btn-bside">🎧 Guardar B-Side</button>
+          <button type="submit" class="btn btn-category btn-bside">Guardar B-Side</button>
         </div>
       </form>
     </div>
@@ -196,7 +212,7 @@
 
   <!-- ───── FORMULARIOS ÁLBUMES ─────────────────────────────── -->
   <div class="page-header fade-up delay-2" style="margin-top: 3rem; margin-bottom: 1rem;">
-    <h2>💿 Añadir Álbumes</h2>
+    <h2>Añadir Álbumes</h2>
   </div>
   <div class="form-container fade-up delay-2">
     
@@ -209,16 +225,16 @@
       <form id="form-album-p1">
         <div class="form-grid">
           <div class="form-group">
-            <label class="form-label" for="album-p1">💿 Álbum</label>
+            <label class="form-label" for="album-p1">Álbum</label>
             <select id="album-p1" class="form-select" required><option value="">Selecciona...</option></select>
           </div>
           <div class="form-row">
-            <div class="form-group"><label class="form-label" for="pos-spotify-album-p1">🟢 Pos. Spotify</label><input type="number" id="pos-spotify-album-p1" class="form-input" min="0" max="15" value="0" required></div>
-            <div class="form-group"><label class="form-label" for="pos-instafest-album-p1">🎪 Pos. Instafest</label><input type="number" id="pos-instafest-album-p1" class="form-input" min="0" max="15" value="0" required></div>
+            <div class="form-group"><label class="form-label" for="pos-spotify-album-p1">Pos. Spotify</label><input type="number" id="pos-spotify-album-p1" class="form-input" min="0" max="15" value="0" required></div>
+            <div class="form-group"><label class="form-label" for="pos-instafest-album-p1">Pos. Instafest</label><input type="number" id="pos-instafest-album-p1" class="form-input" min="0" max="15" value="0" required></div>
           </div>
           <div class="form-group"><label class="form-label" for="reproducciones-album-p1">▶ Reproducciones</label><input type="number" id="reproducciones-album-p1" class="form-input" min="0" max="9999" value="0"></div>
           <div class="pts-preview" style="margin: 0.5rem 0;"><div><div class="pts-val" id="pts-preview-album-p1">0</div><div class="pts-label">puntos a sumar</div></div></div>
-          <button type="submit" class="btn btn-category btn-album">💿 Guardar Álbum</button>
+          <button type="submit" class="btn btn-category btn-album">Guardar Álbum</button>
         </div>
       </form>
     </div>
@@ -232,16 +248,16 @@
       <form id="form-album-p2">
         <div class="form-grid">
           <div class="form-group">
-            <label class="form-label" for="album-p2">💿 Álbum</label>
+            <label class="form-label" for="album-p2">Álbum</label>
             <select id="album-p2" class="form-select" required><option value="">Selecciona...</option></select>
           </div>
           <div class="form-row">
-            <div class="form-group"><label class="form-label" for="pos-spotify-album-p2">🟢 Pos. Spotify</label><input type="number" id="pos-spotify-album-p2" class="form-input" min="0" max="15" value="0" required></div>
-            <div class="form-group"><label class="form-label" for="pos-instafest-album-p2">🎪 Pos. Instafest</label><input type="number" id="pos-instafest-album-p2" class="form-input" min="0" max="15" value="0" required></div>
+            <div class="form-group"><label class="form-label" for="pos-spotify-album-p2">Pos. Spotify</label><input type="number" id="pos-spotify-album-p2" class="form-input" min="0" max="15" value="0" required></div>
+            <div class="form-group"><label class="form-label" for="pos-instafest-album-p2">Pos. Instafest</label><input type="number" id="pos-instafest-album-p2" class="form-input" min="0" max="15" value="0" required></div>
           </div>
           <div class="form-group"><label class="form-label" for="reproducciones-album-p2">▶ Reproducciones</label><input type="number" id="reproducciones-album-p2" class="form-input" min="0" max="9999" value="0"></div>
           <div class="pts-preview" style="margin: 0.5rem 0;"><div><div class="pts-val" id="pts-preview-album-p2">0</div><div class="pts-label">puntos a sumar</div></div></div>
-          <button type="submit" class="btn btn-category btn-album">💿 Guardar Álbum</button>
+          <button type="submit" class="btn btn-category btn-album">Guardar Álbum</button>
         </div>
       </form>
     </div>
@@ -250,7 +266,7 @@
 
   <!-- ───── FORMULARIO ARTISTAS ─────────────────────────────── -->
   <div class="page-header fade-up delay-3" style="margin-top: 3rem; margin-bottom: 1rem;">
-    <h2>⭐ Añadir Artistas</h2>
+    <h2>Añadir Artistas</h2>
     <p>Puntos por posición en Ranking (1°=15 pts, 15°=1 pt)</p>
   </div>
   <div class="form-container fade-up delay-3">
@@ -265,7 +281,7 @@
         <div class="form-grid">
           <div class="form-row">
             <div class="form-group">
-              <label class="form-label" for="categoria-artista-p1">📌 Categoría</label>
+              <label class="form-label" for="categoria-artista-p1">Categoría</label>
               <select id="categoria-artista-p1" class="form-select">
                 <option value="solista_m">Solista Masc.</option>
                 <option value="solista_f">Solista Fem.</option>
@@ -274,13 +290,13 @@
               </select>
             </div>
             <div class="form-group">
-              <label class="form-label" for="artista-p1">🎤 Artista</label>
+              <label class="form-label" for="artista-p1">Artista</label>
               <select id="artista-p1" class="form-select"></select>
             </div>
           </div>
           <div class="form-row">
-            <div class="form-group"><label class="form-label" for="pos-spotify-artista-p1">🟢 Pos. Spotify</label><input type="number" id="pos-spotify-artista-p1" class="form-input" min="0" max="15" value="0" required></div>
-            <div class="form-group"><label class="form-label" for="pos-instafest-artista-p1">🎪 Pos. Instafest</label><input type="number" id="pos-instafest-artista-p1" class="form-input" min="0" max="15" value="0" required></div>
+            <div class="form-group"><label class="form-label" for="pos-spotify-artista-p1">Pos. Spotify</label><input type="number" id="pos-spotify-artista-p1" class="form-input" min="0" max="15" value="0" required></div>
+            <div class="form-group"><label class="form-label" for="pos-instafest-artista-p1">Pos. Instafest</label><input type="number" id="pos-instafest-artista-p1" class="form-input" min="0" max="15" value="0" required></div>
           </div>
           <div class="form-row">
             <div class="form-group">
@@ -289,7 +305,7 @@
             </div>
           </div>
           <div class="pts-preview" style="margin: 0.5rem 0;"><div><div class="pts-val" id="pts-preview-artista-p1">0</div><div class="pts-label">puntos a sumar</div></div></div>
-          <button type="submit" class="btn btn-category btn-artist">⭐ Guardar Artista</button>
+          <button type="submit" class="btn btn-category btn-artist">Guardar Artista</button>
         </div>
       </form>
     </div>
@@ -304,7 +320,7 @@
         <div class="form-grid">
           <div class="form-row">
             <div class="form-group">
-              <label class="form-label" for="categoria-artista-p2">📌 Categoría</label>
+              <label class="form-label" for="categoria-artista-p2">Categoría</label>
               <select id="categoria-artista-p2" class="form-select">
                 <option value="solista_m">Solista Masc.</option>
                 <option value="solista_f">Solista Fem.</option>
@@ -313,13 +329,13 @@
               </select>
             </div>
             <div class="form-group">
-              <label class="form-label" for="artista-p2">🎤 Artista</label>
+              <label class="form-label" for="artista-p2">Artista</label>
               <select id="artista-p2" class="form-select"></select>
             </div>
           </div>
           <div class="form-row">
-            <div class="form-group"><label class="form-label" for="pos-spotify-artista-p2">🟢 Pos. Spotify</label><input type="number" id="pos-spotify-artista-p2" class="form-input" min="0" max="15" value="0" required></div>
-            <div class="form-group"><label class="form-label" for="pos-instafest-artista-p2">🎪 Pos. Instafest</label><input type="number" id="pos-instafest-artista-p2" class="form-input" min="0" max="15" value="0" required></div>
+            <div class="form-group"><label class="form-label" for="pos-spotify-artista-p2">Pos. Spotify</label><input type="number" id="pos-spotify-artista-p2" class="form-input" min="0" max="15" value="0" required></div>
+            <div class="form-group"><label class="form-label" for="pos-instafest-artista-p2">Pos. Instafest</label><input type="number" id="pos-instafest-artista-p2" class="form-input" min="0" max="15" value="0" required></div>
           </div>
           <div class="form-row">
             <div class="form-group">
@@ -328,7 +344,7 @@
             </div>
           </div>
           <div class="pts-preview" style="margin: 0.5rem 0;"><div><div class="pts-val" id="pts-preview-artista-p2">0</div><div class="pts-label">puntos a sumar</div></div></div>
-          <button type="submit" class="btn btn-category btn-artist">⭐ Guardar Artista</button>
+          <button type="submit" class="btn btn-category btn-artist">Guardar Artista</button>
         </div>
       </form>
     </div>

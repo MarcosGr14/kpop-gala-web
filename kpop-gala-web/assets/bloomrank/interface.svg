@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg">
+  <symbol id="ranking" viewBox="0 0 24 24"><path d="M4 20V12h5v8m0 0V5h6v15m0 0v-9h5v9M3 20h18"/></symbol>
+  <symbol id="register" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="5"/><path d="M12 8v8m-4-4h8"/></symbol>
+  <symbol id="weeks" viewBox="0 0 24 24"><rect x="4" y="6" width="16" height="14" rx="3"/><path d="M8 4v4m8-4v4M4 11h16m-11 5h2"/></symbol>
+  <symbol id="analytics" viewBox="0 0 24 24"><path d="M4 4v16h16M7 15l4-5 4 2 5-6"/></symbol>
+  <symbol id="appearance" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 4v16m0-3a5 5 0 0 0 0-10Z" fill="currentColor" stroke="none"/></symbol>
+  <symbol id="sparkle" viewBox="0 0 24 24"><path d="M12 2c0 6-4 10-10 10 6 0 10 4 10 10 0-6 4-10 10-10-6 0-10-4-10-10Z" fill="currentColor" stroke="none"/></symbol>
+</svg>

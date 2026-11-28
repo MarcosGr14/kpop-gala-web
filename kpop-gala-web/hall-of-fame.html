@@ -2,9 +2,10 @@
 <html lang="es">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>BloomRank · Hall of Fame</title>
-  <meta name="theme-color" content="#0b0b0f">
+  <meta name="theme-color" content="#1A1220">
+  <script src="js/theme.js"></script>
   <meta name="application-name" content="BloomRank">
   <meta name="apple-mobile-web-app-title" content="BloomRank">
   <link rel="icon" type="image/png" sizes="64x64" href="assets/favicon.png">
@@ -19,6 +20,15 @@
 <nav class="navbar" aria-label="Navegación principal">
   <div class="nav-shell">
     <a href="index.html" class="nav-logo" aria-label="BloomRank · Inicio"><img src="assets/bloomrank/logo.png" alt="" width="30" height="30"><strong>BloomRank</strong></a>
+    <div class="appearance-control">
+      <label class="sr-only" for="appearance">Tema visual</label>
+      <svg class="ui-icon" aria-hidden="true"><use href="assets/bloomrank/interface.svg#appearance"></use></svg>
+      <select id="appearance">
+        <option value="auto">Automático</option>
+        <option value="light">Claro</option>
+        <option value="dark">Oscuro</option>
+      </select>
+    </div>
     <button class="nav-menu-toggle" type="button" aria-expanded="false" aria-controls="primary-navigation">
       <span class="sr-only">Abrir menú</span><span class="nav-menu-icon" aria-hidden="true"></span>
     </button>
@@ -40,11 +50,17 @@
       </ul>
     </div>
   </div>
+  <div class="mobile-dock">
+    <a href="index.html"><svg class="ui-icon" aria-hidden="true"><use href="assets/bloomrank/interface.svg#ranking"></use></svg><span>Inicio</span></a>
+    <a href="registro.html"><svg class="ui-icon" aria-hidden="true"><use href="assets/bloomrank/interface.svg#register"></use></svg><span>Registrar</span></a>
+    <a href="semanas.html"><svg class="ui-icon" aria-hidden="true"><use href="assets/bloomrank/interface.svg#weeks"></use></svg><span>Semanas</span></a>
+    <a href="analytics.html"><svg class="ui-icon" aria-hidden="true"><use href="assets/bloomrank/interface.svg#analytics"></use></svg><span>Analytics</span></a>
+  </div>
 </nav>
 
 <main class="page-wrapper hof-page">
   <header class="hof-head fade-up">
-    <div><div class="emoji-badge">👑 ARCHIVO DE GANADORES</div><h1>Hall of Fame</h1><p>Los campeones de cada edición de BloomRank.</p></div>
+    <div><div class="emoji-badge">Archivo de ganadores</div><h1>Hall of Fame</h1><p>Los campeones de cada edición de BloomRank.</p></div>
     <div class="hof-actions"><a class="hof-btn" href="temporadas.html">🗓️ Temporadas</a><a class="hof-btn" id="hof-analytics-link" href="analytics.html">📊 Analytics</a></div>
   </header>
 
@@ -58,7 +74,7 @@
   <section id="hof-winners" class="hof-winners fade-up delay-2"></section>
 
   <section class="hof-editor fade-up delay-3">
-    <div class="hof-editor-head"><div><h2>✏️ Editar ganadores</h2><p>Puedes aceptar los líderes del ranking o elegir manualmente los premios finales.</p></div><span class="hof-editor-note">No cambia ningún puntaje ni registro.</span></div>
+    <div class="hof-editor-head"><div><h2>Editar ganadores</h2><p>Puedes aceptar los líderes del ranking o elegir manualmente los premios finales.</p></div><span class="hof-editor-note">No cambia ningún puntaje ni registro.</span></div>
     <div class="hof-form-grid">
       <label><span>🎵 Song of the Year</span><select id="hof-canciones"></select></label>
       <label><span>⭐ Artist of the Year</span><select id="hof-artistas"></select></label>

@@ -690,7 +690,7 @@ function aplicarTemporadaUI() {
   if (document.getElementById("ranking-list")) {
     const badge = document.querySelector(".page-header .emoji-badge");
     const p = document.querySelector(".page-header p");
-    if (badge) badge.textContent = `🎶 ${temp.nombre.toUpperCase()}`;
+    if (badge) badge.textContent = temp.nombre;
     if (p) p.textContent = `Puntaje acumulado · ${rangoTemporadaTexto(temp)}`;
   }
   if (document.getElementById("semana-global")) {
@@ -780,6 +780,21 @@ function obtenerPersonaUI(personaId) {
   const cfg = cargarConfiguracion();
   const id = personaId === "p2" ? "p2" : "p1";
   return { id, ...cfg[id], abreviatura: id.toUpperCase() };
+}
+
+function marcarFiltroActivo(botones, activo) {
+  botones.forEach(boton => {
+    const seleccionado = boton === activo;
+    boton.classList.toggle("active", seleccionado);
+    boton.setAttribute("aria-pressed", String(seleccionado));
+  });
+}
+
+function inicialesPortada(nombre) {
+  const partes = String(nombre ?? "").trim().split(/\s+/).filter(Boolean);
+  if (!partes.length) return "♪";
+  if (partes.length === 1) return [...partes[0]].slice(0, 2).join("").toUpperCase();
+  return ([...partes[0]][0] + [...partes[1]][0]).toUpperCase();
 }
 
 function escaparHTML(valor) {

@@ -150,23 +150,23 @@ function renderDashboard() {
       <div class="analytics-actions"><a class="analytics-btn" href="index.html">🏆 Ranking activo</a><a class="analytics-btn" href="temporadas.html">🗓️ Temporadas</a><a class="analytics-btn" href="hall-of-fame.html">👑 Hall of Fame</a></div>
     </header>
     <div class="analytics-tabs fade-up delay-1" id="analytics-tabs">
-      ${tabHTML("resumen","✨ Resumen")}
-      ${tabHTML("canciones","🎵 Canciones")}
-      ${tabHTML("artistas","⭐ Artistas")}
-      ${tabHTML("albumes","💿 Álbumes")}
-      ${tabHTML("bsides","🎧 B-Sides")}
+      ${tabHTML("resumen","Resumen")}
+      ${tabHTML("canciones","Canciones")}
+      ${tabHTML("artistas","Artistas")}
+      ${tabHTML("albumes","Álbumes")}
+      ${tabHTML("bsides","B-Sides")}
     </div>
     <div id="analytics-content"></div>`;
   document.getElementById("analytics-tabs").addEventListener("click", e => {
     const btn = e.target.closest("[data-type]"); if(!btn) return;
     kgAnalyticsTipo = btn.dataset.type;
-    document.querySelectorAll(".analytics-tab").forEach(x=>x.classList.toggle("active",x===btn));
+    marcarFiltroActivo(document.querySelectorAll(".analytics-tab"), btn);
     renderDashboardContenido(st,cfg);
   });
   renderDashboardContenido(st,cfg);
 }
 
-function tabHTML(tipo,label){return `<button type="button" class="analytics-tab ${kgAnalyticsTipo===tipo?"active":""}" data-type="${tipo}">${label}</button>`}
+function tabHTML(tipo,label){return `<button type="button" class="analytics-tab ${kgAnalyticsTipo===tipo?"active":""}" data-type="${tipo}" aria-pressed="${kgAnalyticsTipo === tipo}">${label}</button>`}
 
 function renderDashboardContenido(st,cfg) {
   const cont = document.getElementById("analytics-content");
@@ -185,7 +185,7 @@ function renderDashboardContenido(st,cfg) {
     </section>
 
     <section class="analytics-section fade-up">
-      <div class="analytics-section-head"><div><h2>👥 ${escaparHTML(cfg.p1.nombre)} vs ${escaparHTML(cfg.p2.nombre)}</h2><p>Comparativa de puntos acumulados en toda la gala.</p></div></div>
+      <div class="analytics-section-head"><div><h2>${escaparHTML(cfg.p1.nombre)} vs ${escaparHTML(cfg.p2.nombre)}</h2><p>Comparativa de puntos acumulados en toda la gala.</p></div></div>
       <div class="duel">
         <div class="duel-person"><small>${escaparHTML(cfg.p1.emoji)} ${escaparHTML(cfg.p1.nombre)}</small><strong>${st.p1.toLocaleString()}</strong><small>${pctP1}% de los puntos</small></div>
         <div class="duel-vs">VS</div>
@@ -195,7 +195,7 @@ function renderDashboardContenido(st,cfg) {
     </section>
 
     <section class="analytics-section fade-up">
-      <div class="analytics-section-head"><div><h2>🏅 Récords de temporada</h2><p>Se recalculan automáticamente usando tu historial.</p></div></div>
+      <div class="analytics-section-head"><div><h2>Récords de temporada</h2><p>Se recalculan automáticamente usando tu historial.</p></div></div>
       <div class="analytics-records">
         ${recordHTML("🎵","Canción con más puntos",tops.canciones?.item?.nombre,tops.canciones?`${tops.canciones.total.toLocaleString()} pts · ${tops.canciones.item.artista}`:"Sin datos")}
         ${recordHTML("⭐","Artista con más puntos",tops.artistas?.item?.nombre,tops.artistas?`${tops.artistas.total.toLocaleString()} pts`:"Sin datos")}
@@ -222,7 +222,7 @@ function panelTop(tipo) {
 
 function imagenHTML(item, clase="") {
   const fallback = item?.imagenId ? KG_PIXEL_TRANSPARENTE : (item?.img || KG_PIXEL_TRANSPARENTE);
-  return `<img class="${clase}" src="${escaparHTML(fallback)}" ${item?.imagenId?`data-kg-imagen-id="${escaparHTML(item.imagenId)}"`:""} alt="${escaparHTML(item?.nombre||"")}" onerror="this.style.display='none';this.nextElementSibling.style.display='flex';"><div class="${clase?clase+" ":""}top-ph" style="display:none">${item?.categoria?"⭐":"🎵"}</div>`;
+  return `<img width="44" height="44" loading="lazy" decoding="async" class="${clase}" src="${escaparHTML(fallback)}" ${item?.imagenId?`data-kg-imagen-id="${escaparHTML(item.imagenId)}"`:""} alt="${escaparHTML(item?.nombre||"")}" onerror="this.style.display='none';this.nextElementSibling.style.display='flex';"><div class="${clase?clase+" ":""}top-ph" style="display:none">${item?.categoria?"⭐":"🎵"}</div>`;
 }
 
 function topRowHTML(tipo,x,pos) {
@@ -266,7 +266,7 @@ function renderListadoTipo(tipo) {
 function analyticsItemHTML(tipo,item,pos){
   const regs=registrosDelItem(tipo,item.id); const total=regs.reduce((s,r)=>s+obtenerPuntajeRegistro(r),0); const m=metricasItem(tipo,item);
   const imgsrc=item.imagenId?KG_PIXEL_TRANSPARENTE:(item.img||KG_PIXEL_TRANSPARENTE);
-  return `<article class="analytics-item" data-href="analytics.html?tipo=${tipo}&id=${encodeURIComponent(item.id)}&season=${encodeURIComponent(kgAnalyticsSeasonId)}"><div><img src="${escaparHTML(imgsrc)}" ${item.imagenId?`data-kg-imagen-id="${escaparHTML(item.imagenId)}"`:""} alt="${escaparHTML(item.nombre)}" onerror="this.style.display='none';this.nextElementSibling.style.display='flex';"><div class="ai-ph" style="display:none">${KG_ANALYTICS[tipo].icon}</div></div><div><h3>${escaparHTML(item.nombre)}</h3><p>${escaparHTML(subtituloItem(tipo,item))}</p><div class="ai-meta"><span class="analytics-pill">${pos?`#${pos}`:"Sin rank"}</span><span class="analytics-pill">Peak ${m?.peak?`#${m.peak}`:"—"}</span><span class="analytics-pill">${m?.semanasEnRanking||0} sem.</span><span class="analytics-pill">${movimientoTexto(m)}</span></div></div><div class="ai-score"><strong>${total.toLocaleString()}</strong><small>pts · ${regs.length} registros</small></div></article>`;
+  return `<article class="analytics-item" data-href="analytics.html?tipo=${tipo}&id=${encodeURIComponent(item.id)}&season=${encodeURIComponent(kgAnalyticsSeasonId)}"><div><img width="58" height="58" loading="lazy" decoding="async" src="${escaparHTML(imgsrc)}" ${item.imagenId?`data-kg-imagen-id="${escaparHTML(item.imagenId)}"`:""} alt="${escaparHTML(item.nombre)}" onerror="this.style.display='none';this.nextElementSibling.style.display='flex';"><div class="ai-ph" style="display:none">${KG_ANALYTICS[tipo].icon}</div></div><div><h3>${escaparHTML(item.nombre)}</h3><p>${escaparHTML(subtituloItem(tipo,item))}</p><div class="ai-meta"><span class="analytics-pill">${pos?`#${pos}`:"Sin rank"}</span><span class="analytics-pill">Peak ${m?.peak?`#${m.peak}`:"—"}</span><span class="analytics-pill">${m?.semanasEnRanking||0} sem.</span><span class="analytics-pill">${movimientoTexto(m)}</span></div></div><div class="ai-score"><strong>${total.toLocaleString()}</strong><small>pts · ${regs.length} registros</small></div></article>`;
 }
 
 function datosHistoricosDetalle(tipo,item) {
@@ -296,13 +296,13 @@ function renderDetalle(tipo,id) {
   const imgsrc=item.imagenId?KG_PIXEL_TRANSPARENTE:(item.img||KG_PIXEL_TRANSPARENTE);
   root.innerHTML=`
     <header class="analytics-head fade-up"><div><div class="analytics-badge">${info.icon} ${escaparHTML((obtenerTemporadaPorId(kgAnalyticsSeasonId)?.nombre || "").toUpperCase())} · PERFIL DE ${info.singular.toUpperCase()}</div></div><div class="analytics-actions"><a class="analytics-btn" href="analytics.html?tipo=${tipo}&season=${encodeURIComponent(kgAnalyticsSeasonId)}">← ${info.plural}</a><a class="analytics-btn" href="index.html">🏆 Ranking</a></div></header>
-    <section class="detail-hero fade-up"><div><img class="detail-cover" src="${escaparHTML(imgsrc)}" ${item.imagenId?`data-kg-imagen-id="${escaparHTML(item.imagenId)}"`:""} alt="${escaparHTML(item.nombre)}" onerror="this.style.display='none';this.nextElementSibling.style.display='flex';"><div class="detail-cover" style="display:none">${info.icon}</div></div><div><h1>${escaparHTML(item.nombre)}</h1><div class="sub">${escaparHTML(subtituloItem(tipo,item))}</div><div class="detail-badges"><span class="detail-badge">${item.archivado?"📦 Archivado":"🟢 Activo"}</span><span class="detail-badge">${item.origen==="custom"?"Añadido desde la app":"Catálogo base"}</span>${best?`<span class="detail-badge">🔥 Mejor semana: ${best.semana.id}</span>`:""}</div></div></section>
+    <section class="detail-hero fade-up"><div><img width="150" height="150" decoding="async" class="detail-cover" src="${escaparHTML(imgsrc)}" ${item.imagenId?`data-kg-imagen-id="${escaparHTML(item.imagenId)}"`:""} alt="${escaparHTML(item.nombre)}" onerror="this.style.display='none';this.nextElementSibling.style.display='flex';"><div class="detail-cover" style="display:none">${escaparHTML(inicialesPortada(item.nombre))}</div></div><div><h1>${escaparHTML(item.nombre)}</h1><div class="sub">${escaparHTML(subtituloItem(tipo,item))}</div><div class="detail-badges"><span class="detail-badge">${item.archivado?"📦 Archivado":"🟢 Activo"}</span><span class="detail-badge">${item.origen==="custom"?"Añadido desde la app":"Catálogo base"}</span>${best?`<span class="detail-badge">🔥 Mejor semana: ${best.semana.id}</span>`:""}</div></div></section>
     <section class="detail-kpis fade-up">
       ${detailKpi("Ranking actual",pos>=0?`#${pos+1}`:"—")}${detailKpi("Puntos",total.toLocaleString())}${detailKpi("Peak",m?.peak?`#${m.peak}`:"—")}${detailKpi("Semanas",m?.semanasEnRanking||0)}${detailKpi("Movimiento",movimientoTexto(m))}${detailKpi("Registros",regs.length)}
     </section>
-    <section class="analytics-section fade-up"><div class="analytics-section-head"><div><h2>👥 Reparto de puntos</h2><p>Contribución acumulada de cada participante.</p></div></div>${duelDetalle(p1,p2)}</section>
-    <section class="analytics-section fade-up"><div class="analytics-section-head"><div><h2>📈 Evolución</h2><p>La posición usa el ranking acumulado al cierre de cada semana.</p></div></div><div class="chart-grid"><div class="chart-card"><h3>Posición en ranking</h3><p>Más arriba = mejor posición.</p>${graficaSVG(history.map(x=>({label:x.semana.id,value:x.posicion})),true,info.color)}</div><div class="chart-card"><h3>Puntos por semana</h3><p>Puntos obtenidos durante cada semana.</p>${graficaSVG(history.map(x=>({label:x.semana.id,value:x.semanal})),false,info.color)}</div></div></section>
-    <section class="analytics-section fade-up"><div class="analytics-section-head"><div><h2>📋 Historial semanal</h2><p>${history.length?`${history.length} semanas desde el debut.`:"Aún no hay historial para mostrar."}</p></div></div>${tablaHistorial(history)}</section>`;
+    <section class="analytics-section fade-up"><div class="analytics-section-head"><div><h2>Reparto de puntos</h2><p>Contribución acumulada de cada participante.</p></div></div>${duelDetalle(p1,p2)}</section>
+    <section class="analytics-section fade-up"><div class="analytics-section-head"><div><h2>Evolución</h2><p>La posición usa el ranking acumulado al cierre de cada semana.</p></div></div><div class="chart-grid"><div class="chart-card"><h3>Posición en ranking</h3><p>Más arriba = mejor posición.</p>${graficaSVG(history.map(x=>({label:x.semana.id,value:x.posicion})),true,info.color)}</div><div class="chart-card"><h3>Puntos por semana</h3><p>Puntos obtenidos durante cada semana.</p>${graficaSVG(history.map(x=>({label:x.semana.id,value:x.semanal})),false,info.color)}</div></div></section>
+    <section class="analytics-section fade-up"><div class="analytics-section-head"><div><h2>Historial semanal</h2><p>${history.length?`${history.length} semanas desde el debut.`:"Aún no hay historial para mostrar."}</p></div></div>${tablaHistorial(history)}</section>`;
   aplicarImagenesCatalogo(root); aplicarConfiguracionUI();
 }
 
