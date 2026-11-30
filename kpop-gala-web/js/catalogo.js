@@ -114,13 +114,16 @@ function renderCandidatos(temporada, busqueda, filtro) {
   if (!visible) return;
 
   const nombres = new Set(coleccionCatalogoTemporada("artistas").map(x => normalizarClaveTexto(x.nombre)));
+  const fotosLocales = new Map(coleccionCatalogo("artistas")
+    .filter(artista => artista.img?.startsWith("assets/"))
+    .map(artista => [normalizarClaveTexto(artista.nombre), artista.img]));
   const candidatos = BLOOMRANK_ARTISTAS_CANDIDATOS
     .filter(a => !nombres.has(normalizarClaveTexto(a.nombre)))
     .filter(a => !busqueda || normalizarClaveTexto(a.nombre + " " + etiquetaCategoria(a.categoria)).includes(busqueda));
 
   document.getElementById("catalog-candidate-list").innerHTML = candidatos.map(a => `
     <article class="catalog-item catalog-candidate" data-candidato="${escaparHTML(a.key)}">
-      <span class="catalog-thumb" aria-hidden="true">${escaparHTML(inicialesPortada(a.nombre))}</span>
+      ${portadaCatalogo({ ...a, img: fotosLocales.get(normalizarClaveTexto(a.nombre)) || a.img })}
       <div class="catalog-main"><h3>${escaparHTML(a.nombre)}</h3><span class="catalog-badge">Sin nominar</span></div>
       <div class="catalog-actions">
         <select aria-label="Categoría de ${escaparHTML(a.nombre)}">
@@ -150,6 +153,16 @@ function etiquetaCategoria(cat) {
   return ({ boy_group: "Boy Group", girl_group: "Girl Group", solista_m: "Solista masculino", solista_f: "Solista femenina" })[cat] || cat || "Sin categoría";
 }
 
+function portadaCatalogo(item) {
+  const tieneFoto = item.imagenId || item.img;
+  return `<div class="catalog-thumb" aria-hidden="true">
+      ${tieneFoto ? `<img width="58" height="58" loading="lazy" decoding="async"
+        src="${escaparHTML(srcImagenItem(item))}"${atributoImagenItem(item)} alt=""
+        onerror="this.hidden=true;this.nextElementSibling.hidden=false;">` : ""}
+      <span class="ph"${tieneFoto ? " hidden" : ""}>${escaparHTML(inicialesPortada(item.nombre))}</span>
+    </div>`;
+}
+
 function cardCatalogo(item, puntosTemporada) {
   const registros = contarRegistrosItem(kgTipoActual, item.id);
   const custom = item.origen === "custom";
@@ -160,10 +173,7 @@ function cardCatalogo(item, puntosTemporada) {
   const edicionBloqueada = anterior || (!!temporada.competencia && temporada.estado === "cerrada");
   const puedeEliminar = custom && registros === 0 && !itemEstaReferenciadoCatalogo(kgTipoActual, item.id);
   return `<article class="catalog-item ${item.archivado ? "archived" : ""}" data-id="${escaparHTML(item.id)}">
-    <div class="catalog-thumb">
-      <img width="58" height="58" loading="lazy" decoding="async" src="${escaparHTML(srcImagenItem(item))}"${atributoImagenItem(item)} alt="${escaparHTML(item.nombre)}" onerror="this.style.display='none';this.nextElementSibling.style.display='block';">
-      <span class="ph" style="display:${item.imagenId || item.img ? "none" : "block"}">${escaparHTML(inicialesPortada(item.nombre))}</span>
-    </div>
+    ${portadaCatalogo(item)}
     <div class="catalog-main">
       <h3>${escaparHTML(item.nombre)}</h3>
       <div class="catalog-sub">${escaparHTML(subtituloItem(kgTipoActual, item))}</div>

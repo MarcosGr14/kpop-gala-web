@@ -83,3 +83,17 @@ test("prepared legacy editions can opt in without changing a season that already
   assert.throws(() => h.run("eliminarTemporada('2028')"), /participantes/);
   assert.equal(h.run("calcularRanking('2027')[0].puntajeTotal"), 3);
 });
+
+test("the un-nominated candidate list renders photos with initials as fallback", () => {
+  const h = harness();
+  startSeason(h);
+  h.load("artistas-candidatos.js");
+  h.load("catalogo.js");
+  h.run('kgTipoActual="artistas";renderCandidatos(obtenerTemporadaActiva(),"","activos")');
+  const html = h.document.getElementById("catalog-candidate-list").innerHTML;
+  assert.equal((html.match(/<img /g) || []).length, 50);
+  assert.match(html, /src="assets\/artistas\/aespa\.jpg"/);
+  assert.match(html, /src="https:\/\/i\.scdn\.co\/image\//);
+  assert.equal((html.match(/class="ph" hidden/g) || []).length, 50);
+  assert.equal(h.run('coleccionCatalogoActiva("artistas").length'), 0);
+});

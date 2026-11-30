@@ -19,6 +19,7 @@
 #catalog-candidates h2 { font-family: var(--font-display); }
 #catalog-candidates p { margin-bottom: var(--space-3); color: var(--text-muted); }
 .catalog-candidate .catalog-thumb { display: grid; place-items: center; font-weight: 800; }
+.catalog-thumb [hidden] { display: none; }
 .catalog-candidate select {
   min-height: var(--tap-size);
   max-width: 100%;
