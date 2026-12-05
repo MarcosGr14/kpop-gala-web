@@ -1,6 +1,6 @@
 // Bump the version when any precached file changes.
 const CACHE_PREFIX = `bloomrank:${self.registration.scope}:`;
-const CACHE_NAME = `${CACHE_PREFIX}v7`;
+const CACHE_NAME = `${CACHE_PREFIX}v8`;
 const PRECACHE = [
   "./",
   "manifest.webmanifest",
