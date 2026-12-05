@@ -229,8 +229,10 @@ async function manejarAccionLista(e) {
 function poblarSelectArtistas(item = null) {
   const sel = document.getElementById("catalog-artist");
   const temporada = obtenerTemporadaActiva();
+  const nominados = new Set(temporada.competencia?.nominados.map(({ id }) => id));
   const artistas = temporada.competencia
-    ? coleccionCatalogo("artistas").filter(a => !a.archivado && (!a.temporadaOrigen || Number(a.temporadaOrigen) <= temporada.anio))
+    ? coleccionCatalogo("artistas").filter(a => nominados.has(String(a.id))
+      || (!a.archivado && (!a.temporadaOrigen || Number(a.temporadaOrigen) <= temporada.anio)))
     : coleccionCatalogoActiva("artistas");
   const opciones = artistas.map(a => ({ value: String(a.id), nombre: a.nombre }));
   if (temporada.competencia) {

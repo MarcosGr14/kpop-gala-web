@@ -97,3 +97,24 @@ test("the un-nominated candidate list renders photos with initials as fallback",
   assert.equal((html.match(/class="ph" hidden/g) || []).length, 50);
   assert.equal(h.run('coleccionCatalogoActiva("artistas").length'), 0);
 });
+
+test("an archived artist can be nominated without reactivating the historical catalog", () => {
+  const h = harness();
+  h.run("cambiarArchivoItemCatalogo('artistas','gg5',true)");
+  const catalog = h.storage.getItem("kpop_gala_catalog_v1");
+  startSeason(h);
+  h.load("artistas-candidatos.js");
+  h.load("catalogo.js");
+
+  assert.equal(h.run("nominarArtista(BLOOMRANK_ARTISTAS_CANDIDATOS.find(a=>a.nombre==='aespa')).id"), "gg5");
+  assert.equal(h.storage.getItem("kpop_gala_catalog_v1"), catalog);
+  assert.equal(h.run("coleccionCatalogoActiva('artistas','2026').some(x=>x.id==='gg5')"), false);
+  assert.equal(h.run("coleccionCatalogoActiva('artistas','2027').some(x=>x.id==='gg5')"), true);
+
+  h.run("poblarSelectArtistas()");
+  assert.match(h.document.getElementById("catalog-artist").innerHTML, /value="gg5">AESPA/);
+  h.run("cambiarBajaTemporada('artistas','gg5',true)");
+  assert.equal(h.run("coleccionCatalogoActiva('artistas','2027').some(x=>x.id==='gg5')"), false);
+  h.run("cambiarBajaTemporada('artistas','gg5',false)");
+  assert.equal(h.run("calcularFinalistasTemporada('2027').girl_group[0].id"), "gg5");
+});

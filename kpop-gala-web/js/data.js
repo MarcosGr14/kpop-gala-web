@@ -1153,8 +1153,9 @@ function coleccionCatalogoTemporada(tipo, temporadaId = obtenerTemporadaActivaId
   if (!competencia) return items.filter(item => !item.temporadaOrigen);
   if (tipo !== "artistas") return items.filter(item => item.temporadaOrigen === String(temporadaId));
   const categorias = new Map(competencia.nominados.map(({ id, categoria }) => [id, categoria]));
+  // Nominations override the historical archive flag for this season only.
   return items.filter(item => categorias.has(String(item.id)))
-    .map(item => ({ ...item, categoria: categorias.get(String(item.id)) }));
+    .map(item => ({ ...item, archivado: false, categoria: categorias.get(String(item.id)) }));
 }
 
 function coleccionCatalogoActiva(tipo, temporadaId = obtenerTemporadaActivaId()) {
@@ -1183,7 +1184,6 @@ function nominarArtista(datos, temporadaId = obtenerTemporadaActivaId()) {
     throw new Error("Elige una categoría de artista.");
   }
   const previo = ARTISTAS.find(item => normalizarClaveTexto(item.nombre) === normalizarClaveTexto(datos.nombre));
-  if (previo?.archivado) throw new Error("Primero reactiva este artista en el catálogo.");
   if (temporada.competencia.nominados.some(item => item.id === String(previo?.id))) {
     throw new Error("Este artista ya fue nominado en esta temporada.");
   }
